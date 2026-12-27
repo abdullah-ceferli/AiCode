@@ -1,8 +1,59 @@
-# AICode 1.7
+# AICode 1.9
 
 A small programming language implemented in Rust for models that generate text. A file can hold one function or a group of named functions. A model can read just the function it needs and the signatures it calls, change one file, and get a precise compiler or test error back.
 
 AICode handles Unicode text, signed integers, finite floating-point numbers, booleans, typed lists, string-keyed dictionaries and nested JSON. The host chooses which files, network destinations and database a program can access. Direct and mutual recursion use explicit return types. Model compatibility and first-try accuracy need separate evaluation on the models you intend to use.
+
+## What's new in 1.9
+
+Publish an AICode library to a **local registry folder** and install a specific release into a project. The registry works offline. Its location is supplied by the caller with `--registry DIR` before the command. The compiler never publishes to an external service.
+
+### Try the included projects
+
+The [prices library](examples/registry/prices) calculates a total in cents. The [cart](examples/registry/cart) has a lockfile and a bundled copy of prices 1.0.0. These checks run immediately.
+
+```powershell
+.\aicode.exe --locked test examples/registry/cart
+.\aicode.exe --locked run examples/registry/cart '{"price":250,"qty":3}'
+```
+
+The three cases pass and the second command returns 750. To publish prices and link it to a fresh app, run the commands below once from the repository root. Use new folder names if these already exist.
+
+```powershell
+.\aicode.exe --registry local-registry publish examples/registry/prices prices
+.\aicode.exe --registry local-registry search pri
+.\aicode.exe init demo-app
+.\aicode.exe --registry local-registry add demo-app 'reg:prices@^1.0.0'
+.\aicode.exe --locked run demo-app::prices.total '{"price":250,"qty":3}'
+```
+
+- `aicode version DIR 1.1.0` sets a project's numeric version. `publish DIR NAME` checks the top-level `.ai` files, bundles their installed dependencies and writes `NAME/1.1.0.json` to the selected registry. Each version can be published only once. The registry needs a filesystem that supports hard links. Review the source files before publishing. All top-level `.ai` files and bundled library code are included.
+- `reg:prices` and `reg:prices@latest` select the highest numeric version. `reg:prices@1.0.0` selects one exact version. `reg:prices@^1.2.0` permits newer 1.x releases starting at 1.2.0. `^0.2.0` stays within 0.2.x and `^0.0.3` selects only 0.0.3. Use `p=reg:prices@1.0.0` for the alias `p`.
+- `add` installs the selected release immediately. With `--registry DIR`, running or checking a managed project automatically restores missing registry snapshots at the exact pinned version. A changed snapshot fails verification. Use `--registry DIR install APP` to repair it from the matching release. Run `--registry DIR update APP prices` to select a newer compatible version.
+- Ordinary runs use the installed snapshots. SHA-256 pins detect changes after installation. Choose a trusted registry for the initial install. Package commands do not execute install hooks.
+
+## What's new in 1.8
+
+Each named environment shares the project's source and has its own manifest, lockfile and package snapshots. No shell activation is needed. To try an isolated change in a new project, use the following commands.
+
+```powershell
+.\aicode.exe init env-demo
+.\aicode.exe add env-demo std:math
+.\aicode.exe env env-demo dev
+.\aicode.exe --env dev add env-demo std:stats
+.\aicode.exe --env dev --locked test env-demo
+.\aicode.exe env env-demo
+```
+
+The default environment still contains just `math`. Named environments live under `.aicode/envs/NAME/`. This repository ignores those local copies in Git. Use `--env NAME` before the command to select one. Use lowercase ASCII names with digits or underscores, starting with a letter or underscore. Relative library paths stay relative to the project root.
+
+New projects get an `aicode.lock` with exact pins and hashes of the direct and transitive library sources. Keep it with `aicode.json`. Older projects work without one. Run `aicode lock DIR` to create a lock from verified installed packages. Review manifest changes before replacing a lock. `--locked` requires a matching lock and forbids dependency edits and temporary `--lib` overrides. It allows restoration of the already pinned versions.
+
+Run `aicode guide env` or `aicode guide registry` for short AI prompts. The [integration check](benchmarks/v19/verify.py) runs the complete publish, restore and isolated update workflow in a temporary folder.
+
+### Keeping build storage small
+
+Rust tests omit debug symbols and incremental caches. Run `.\build.ps1 -Test -Trim` to run the suite, build the release and remove AICode’s own Cargo test artifacts. Shared dependency caches, release programs and non-Cargo files stay in place. Subsequent tests rebuild the trimmed artifacts.
 
 ## What's new in 1.7
 
@@ -431,7 +482,7 @@ The result is `5.0`. To build a native executable use `.\aicode.exe build demo o
 | `aicode check demo` | Check the entire project after a dependency change. |
 | `aicode guide pkg` | Print just the package instructions for a model. |
 
-The `aicode.json` manifest doubles as the lockfile. It holds a three-part project version (default `0.1.0`) and up to 64 direct dependencies. Built-in packages come from the compiler. Local packages are copied as source snapshots to `aicode-packages/` under the project. Keep that directory with the manifest when moving the project to another machine. If a local library has its own manifest, install its dependencies before importing it. Its pinned dependencies travel with the snapshot. Dependencies share one namespace, so different sources using the same alias cause a conflict. Identical shared libraries are linked once.
+The `aicode.json` manifest stores the selected package pins. New projects also use `aicode.lock` to check the complete dependency graph. It holds a three-part project version (default `0.1.0`) and up to 64 direct dependencies. Built-in packages come from the compiler. Local packages are copied as source snapshots to `aicode-packages/` under the project. Keep that directory with the manifest and lockfile when moving the project to another machine. If a local library has its own manifest, install its dependencies before importing it. Its pinned dependencies travel with the snapshot. Dependencies share one namespace, so different sources using the same alias cause a conflict. Identical shared libraries are linked once.
 
 On a normal run, the compiler verifies snapshots without consulting the original library folders. Checksums detect changes to pinned content. Review third-party code and manifest paths before granting access or running package management commands. A snapshot may contain up to 1 MiB of serialized JSON. The linked project still has the usual 1 MiB source and 1,024 function limits. Package commands validate libraries without executing them. Applications can have incomplete source during setup, so run `check` or `test` after changing dependencies.
 

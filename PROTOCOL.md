@@ -1,6 +1,18 @@
 # AICode version 1 contract
 
-Use `aicode info` to identify the installed compiler. Read `result.protocol` for the host interface and `result.version` for the release. Versions 1.0.0 through 1.7.0 report protocol 1. Version 1.1 adds a `features` array containing `function_blocks`, `typed_recursion` and `constants`. Older installations may omit it.
+Use `aicode info` to identify the installed compiler. Read `result.protocol` for the host interface and `result.version` for the release. Versions 1.0.0 through 1.9.0 report protocol 1. Version 1.1 adds a `features` array containing `function_blocks`, `typed_recursion` and `constants`. Older installations may omit it.
+
+## Changes in 1.9
+
+Flags are `local_registry`, `package_publish` and `auto_install`. A caller passes `--registry DIR` for a local registry. `publish DIR NAME` writes an immutable release and returns the name, version, digest, source filenames and bundled aliases. `search [PREFIX]` returns a `packages` object mapping each name to a numerically descending array of versions. Only numeric three-part versions are supported.
+
+`reg:NAME[@VERSION]` selects a version using an exact number, `latest` or a caret requirement. `add` and `update` resolve versions. `install` and automatic restore always require the pinned version and SHA-256. Supplying a registry allows a missing registry snapshot to be restored during project loading. A damaged cache requires explicit install. Normal compilation never opens upstream local source paths from the manifest. Errors include `registry`, `version_missing`, `version_exists` and `package_changed`.
+
+## Changes in 1.8
+
+Flags are `project_environments` and `dependency_lock`. `env DIR NAME` creates a named copy of the selected dependency environment. `env DIR` returns `directory`, `environment` (null for default), `locked`, `dependencies` and `libraries`. Use `--env NAME` before a command to select an environment without changing the source root.
+
+`aicode.lock` format 1 stores `dependencies` with the exact direct pins and `libraries` with hashes for all linked aliases. A present lock is checked automatically. `--locked` also rejects a missing lock and forbids changes to pins. The command `lock DIR` rebuilds a lock from verified installed data. Errors include `environment`, `lock_missing`, `lock_mismatch` and `locked`. Legacy projects without a lock can still run.
 
 ## Changes in 1.7
 

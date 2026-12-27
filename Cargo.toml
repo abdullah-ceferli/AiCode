@@ -1,6 +1,6 @@
 [package]
 name = "aicode"
-version = "1.7.0"
+version = "1.9.0"
 edition = "2024"
 description = "A small, checked programming language for machine-generated programs"
 
@@ -13,6 +13,11 @@ ureq = { version = "3.6", default-features = false, features = ["rustls-no-provi
 rustls = { version = "0.23", default-features = false, features = ["std", "ring", "tls12"] }
 rusqlite = { version = "0.44", features = ["bundled", "limits", "hooks", "extra_check"] }
 mysql = { version = "28.0", default-features = false, features = ["minimal-rust", "rustls-tls-ring"] }
+
+# Keep repeated test builds small, including generated native parity tests.
+[profile.test]
+debug = 0
+incremental = false
 
 [profile.release]
 lto = "thin"

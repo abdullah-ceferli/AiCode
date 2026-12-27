@@ -1,0 +1,10 @@
+{
+  "version": "0.1.0",
+  "dependencies": {
+    "prices": {
+      "source": "reg:prices@^1.0.0",
+      "version": "1.0.0",
+      "sha256": "01047e4429f5c8b79f2b8efd82345e3259deeb9159410020d157066ad06975ff"
+    }
+  }
+}

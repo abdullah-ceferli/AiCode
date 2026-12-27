@@ -1,4 +1,4 @@
-param([switch]$Test)
+param([switch]$Test, [switch]$Trim)
 
 $ErrorActionPreference = "Stop"
 $originalPath = $env:Path
@@ -20,6 +20,12 @@ try {
     & cargo @options build --locked --release --target-dir target
     if ($LASTEXITCODE -ne 0) { throw "Build failed." }
     Copy-Item -LiteralPath ".\target\release\aicode.exe" -Destination ".\aicode.exe" -Force
+    if ($Trim) {
+        # Scope cleanup to AICode's own test artifacts. Keep dependency caches,
+        # release binaries and non-Cargo files stored under target.
+        & cargo @options clean --locked --offline --profile test -p aicode --target-dir target
+        if ($LASTEXITCODE -ne 0) { throw "Test artifact cleanup failed." }
+    }
     Write-Output "Ready. Run .\aicode.exe help"
 }
 finally {

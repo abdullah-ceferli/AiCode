@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>AICode v1.7 · Release notes</title>
+<title>AICode v1.9 · Release notes</title>
 <style>
 :root {
   color-scheme:dark;
@@ -195,14 +195,16 @@ footer a{display:inline-flex;align-items:center;gap:7px;color:var(--accent)}
   <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></symbol>
 </defs></svg>
 <aside class="rail" id="sidebar" aria-label="Update navigation">
-  <a class="brand" href="#v1-7" aria-label="AICode latest release">
+  <a class="brand" href="#v1-9" aria-label="AICode latest release">
     <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#ff8549"/><path d="m12 11-7 7 7 7M24 11l7 7-7 7M21 7l-6 22" fill="none" stroke="#25170f" stroke-width="3.2" stroke-linejoin="round"/></svg>
     <b>AICode</b>
   </a>
   <button class="close btn square" aria-label="Close navigation"><svg aria-hidden="true" class="i "><use href="#icon-close"/></svg></button>
   <nav aria-label="Releases and project information">
     <div class="nav-title">Releases</div>
-    <a href="#v1-7" aria-current="location"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v1.7</b><small>Async</small></span><span class="latest">Latest</span></a>
+    <a href="#v1-9" aria-current="location"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v1.9</b><small>Registry</small></span><span class="latest">Latest</span></a>
+    <a href="#v1-8"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v1.8</b><small>Environments</small></span></a>
+    <a href="#v1-7"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v1.7</b><small>Async</small></span></a>
     <a href="#v1-6"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v1.6</b><small>Errors</small></span></a>
     <a href="#v1-5"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v1.5</b><small>Traits</small></span></a>
     <a href="#v1-4"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v1.4</b><small>Classes</small></span></a>
@@ -238,7 +240,7 @@ footer a{display:inline-flex;align-items:center;gap:7px;color:var(--accent)}
   </div>
 </header>
 <main class="wrap">
-  <section id="v1-7" aria-labelledby="head17">
+  <section id="v1-9" aria-labelledby="head19">
     <div class="hero">
       <svg class="hero-graphic" aria-hidden="true" viewBox="0 0 410 310" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -266,17 +268,55 @@ footer a{display:inline-flex;align-items:center;gap:7px;color:var(--accent)}
         <path transform="matrix(.86 .43 -.86 .43 205 96)" d="M-24-20-46 0-24 20M24-20 46 0 24 20M10-33-10 33" fill="none" stroke="#4d251b" stroke-width="10" stroke-linejoin="round"/>
       </svg>
       <div class="hero-copy">
-        <div class="version">v1.7<span></span><small>Latest release</small></div>
-        <h2 id="head17">Async functions and tasks</h2>
-        <p>Start two requests together, then collect the results in the order your program needs.</p>
+        <div class="version">v1.9<span></span><small>Latest release</small></div>
+        <h2 id="head19">Local package registry</h2>
+        <p>Publish a library once, choose a version for each project and restore the same code offline.</p>
       </div>
     </div>
     <div class="facts">
-      <div class="fact"><svg aria-hidden="true" class="i "><use href="#icon-check"/></svg><span><strong>153</strong> tests passed</span></div>
+      <div class="fact"><svg aria-hidden="true" class="i "><use href="#icon-check"/></svg><span><strong>165</strong> tests passed</span></div>
       <div class="fact"><svg aria-hidden="true" class="i "><use href="#icon-cube"/></svg><span><strong>2,191</strong> replies matched</span></div>
-      <div class="fact"><svg aria-hidden="true" class="i "><use href="#icon-func"/></svg><span><strong>2,014</strong> example checks</span></div>
+      <div class="fact"><svg aria-hidden="true" class="i "><use href="#icon-func"/></svg><span><strong>74</strong> files compared</span></div>
     </div>
     <h3 class="whats-new">What’s new</h3>
+    <div class="changes">
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-cube"/></svg></div><div><h4>Publish to a local folder</h4><p>Choose a folder with <code>--registry DIR</code>. Use <code>publish</code> to bundle a library with its dependencies and <code>search</code> to see available versions.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-link"/></svg></div><div><h4>Choose compatible versions</h4><p>Use <code>reg:prices@1.0.0</code> for one release or <code>reg:prices@^1.0.0</code> to allow newer 1.x versions. Run <code>update</code> to install a newer compatible release.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-func"/></svg></div><div><h4>Restore missing packages</h4><p>With a registry selected, AICode restores missing packages and verifies the version and SHA-256 hash in the lockfile. Installed copies work offline.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-chart"/></svg></div><div><h4>Keep test builds smaller</h4><p>Run <code>.\build.ps1 -Test -Trim</code> to build the release and clear AICode’s test artifacts. See the <a href="#benchmarks">test results</a> for compatibility and token counts.</p></div></div>
+    </div>
+    <details>
+      <summary><svg aria-hidden="true" class="i "><use href="#icon-code"/></svg>Example · Run the locked cart <svg aria-hidden="true" class="i arrow"><use href="#icon-arrow"/></svg></summary>
+      <div class="sample">
+        <button class="copy btn"><svg aria-hidden="true" class="i "><use href="#icon-copy"/></svg><span aria-live="polite">Copy</span></button>
+        <pre id="snippet">.\aicode.exe <b>--locked</b> <b>test</b> examples/registry/cart
+.\aicode.exe <b>--locked</b> <b>run</b> examples/registry/cart '{"price":250,"qty":3}'</pre>
+        <p>Run both commands in PowerShell from the AICode folder. All three cases pass. The cart returns <strong>750</strong> cents for three items at 250 cents each. Run <code>.\aicode.exe guide registry</code> for publishing commands.</p>
+      </div>
+    </details>
+  </section>
+  <section class="release" id="v1-8" aria-labelledby="head18">
+    <div class="eyebrow"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg>v1.8</div>
+    <h2 id="head18" style="margin-bottom:22px">Isolated project environments</h2>
+    <div class="changes">
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-cube"/></svg></div><div><h4>Share code across environments</h4><p>Create a separate set of dependencies with <code>aicode env app trial</code>. Both environments use the same <code>.ai</code> files.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-link"/></svg></div><div><h4>Try a change in one environment</h4><p>Use <code>aicode --env trial add app std:stats</code> to add a library only to the trial environment. Omit <code>--env</code> to use the default.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg></div><div><h4>Record library versions</h4><p>New projects include <code>aicode.lock</code>. Run <code>aicode lock app</code> on an older project to record its installed libraries and their dependencies.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-check"/></svg></div><div><h4>Check a repeatable build</h4><p>Use <code>--locked</code> to require a matching lockfile and prevent dependency edits. Run <code>aicode env app</code> to inspect the active versions and hashes.</p></div></div>
+    </div>
+    <details>
+      <summary><svg aria-hidden="true" class="i "><use href="#icon-code"/></svg>Example · Inspect installed packages <svg aria-hidden="true" class="i arrow"><use href="#icon-arrow"/></svg></summary>
+      <div class="sample">
+        <button class="copy btn"><svg aria-hidden="true" class="i "><use href="#icon-copy"/></svg><span aria-live="polite">Copy</span></button>
+        <pre id="snippet18">.\aicode.exe <b>env</b> examples/registry/cart
+.\aicode.exe <b>--locked</b> <b>list</b> examples/registry/cart</pre>
+        <p>Try these commands in the v1.9 example project. The default environment has <code>prices</code> locked to <strong>1.0.0</strong>. Run <code>.\aicode.exe guide env</code> for the short guide.</p>
+      </div>
+    </details>
+  </section>
+  <section class="release" id="v1-7" aria-labelledby="head17">
+    <div class="eyebrow"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg>v1.7</div>
+    <h2 id="head17" style="margin-bottom:22px">Async functions and tasks</h2>
     <div class="changes">
       <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-func"/></svg></div><div><h4>Start independent work</h4><p>Declare an <code>async fn</code>. Use <code>spawn a call square 3</code> to start a worker. For a single inline call, write <code>await call square 3</code>.</p></div></div>
       <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-link"/></svg></div><div><h4>Collect each result once</h4><p>Start both tasks before using <code>await a</code> and <code>await b</code>. Handle a failed task with <code>try await a catch err 0</code>. AICode checks for missing or repeated awaits.</p></div></div>
@@ -287,7 +327,7 @@ footer a{display:inline-flex;align-items:center;gap:7px;color:var(--accent)}
       <summary><svg aria-hidden="true" class="i "><use href="#icon-code"/></svg>Example · Run two calculations together <svg aria-hidden="true" class="i arrow"><use href="#icon-arrow"/></svg></summary>
       <div class="sample">
         <button class="copy btn"><svg aria-hidden="true" class="i "><use href="#icon-copy"/></svg><span aria-live="polite">Copy</span></button>
-        <pre id="snippet"><b>async</b> <b>fn</b> square int n -&gt; int <b>return</b> mul n n <b>end</b>
+        <pre id="snippet17"><b>async</b> <b>fn</b> square int n -&gt; int <b>return</b> mul n n <b>end</b>
 <b>fn</b> main
   <b>spawn</b> a <b>call</b> square 3
   <b>spawn</b> b <b>call</b> square 4
@@ -561,7 +601,11 @@ footer a{display:inline-flex;align-items:center;gap:7px;color:var(--accent)}
     </details>
   </section>
   <section class="bench" id="benchmarks" aria-labelledby="head-perf">
-    <h3 id="head-perf"><svg aria-hidden="true" class="i "><use href="#icon-chart"/></svg>v1.7 concurrency and v1.6 recovery</h3>
+    <h3 id="head-perf"><svg aria-hidden="true" class="i "><use href="#icon-chart"/></svg>v1.9 packages and v1.8 environments</h3>
+    <p>All 158 Rust tests passed in v1.8 and all 165 passed in v1.9. Both releases matched 2,191 replies from v1.7 across 16 programs, including 317 errors.</p>
+    <p>In the offline cart test, updating the trial environment to <code>prices</code> 1.1.0 changed its result to 751. The default stayed on 1.0.0 and returned 750. Reproduce the check with <code>python benchmarks/v19/verify.py</code>.</p>
+    <p>All 74 existing example and library files packed identically in v1.7 and v1.9. The totals stayed at 2,255 tokens on <code>o200k_base</code> and 2,256 on <code>cl100k_base</code>. The default guide stayed at 201 tokens.</p>
+    <h3 style="margin-top:32px"><svg aria-hidden="true" class="i "><use href="#icon-chart"/></svg>v1.7 concurrency and v1.6 recovery</h3>
     <p>A local server waited for both HTTP requests before replying to either. The interpreter and native executable both passed, confirming that the requests overlapped.</p>
     <p>In a separate timing test the server delayed each response by 100 ms. These are median times for two requests over six runs on this PC, including process startup.</p>
     <div class="table"><table aria-label="Wall time to collect two HTTP responses">
@@ -737,15 +781,13 @@ footer a{display:inline-flex;align-items:center;gap:7px;color:var(--accent)}
   <section class="plan" id="roadmap" aria-labelledby="head-plan">
     <div class="eyebrow"><svg aria-hidden="true" class="i "><use href="#icon-road"/></svg>Planned</div>
     <h2 id="head-plan">Roadmap to v2.0</h2>
-    <p>Proposed milestones after v1.7. Features and release order may change.</p>
+    <p>The next proposed release builds on the local package registry. Features may change.</p>
     <ol>
-      <li><span class="mono">v1.8</span><div><strong>Isolated project environments</strong><p>Give each project its own dependency folder and lockfile so two apps can use different library versions.</p></div></li>
-      <li><span class="mono">v1.9</span><div><strong>Package registry</strong><p>Publish reusable AICode packages, select versions and install dependencies automatically.</p></div></li>
       <li><span class="mono">v2.0</span><div><strong>AICode application framework</strong><p>Build a web app in .ai files with an HTTP server, routes, middleware and database access.</p></div></li>
     </ol>
     <p class="ongoing"><strong>Across releases</strong> · Track token counts, coding time and first-try accuracy on the same tasks across AI models.</p>
   </section>
-  <footer><span>AICode · v1.7.0</span><a href="#v1-7">Back to latest <svg aria-hidden="true" class="i up"><use href="#icon-arrow"/></svg></a></footer>
+  <footer><span>AICode · v1.9.0</span><a href="#v1-9">Back to latest <svg aria-hidden="true" class="i up"><use href="#icon-arrow"/></svg></a></footer>
 </main>
 </div>
 <script>

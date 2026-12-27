@@ -20,10 +20,15 @@ const HELP: &str = "AICode | Rust compiler and runtime
   aicode info                     Show protocol version, types and runtime limits
   aicode selftest                 Check this binary with built-in examples offline
   aicode describe SOURCE          Show named inputs, output type and possible I/O
-  aicode guide [data|files|net|sql|pkg|project|types|classes|traits|errors|async|edit|all|json]   Print a short model prompt
+  aicode guide [data|files|net|sql|pkg|env|registry|project|types|classes|traits|errors|async|edit|all|json]   Print a short model prompt
   aicode std [PREFIX]             Show built-in library signatures
   aicode init DIR                 Create aicode.json and scaffold new directories
-  aicode add DIR SPEC...          Pin std:NAME or ALIAS=DIR (relative to project)
+  aicode env DIR [NAME]           Inspect the project or copy its pins into a new environment
+  aicode lock DIR                 Write aicode.lock from verified installed dependencies
+  aicode add DIR SPEC...          Pin std:NAME, ALIAS=DIR or [ALIAS=]reg:NAME[@VERSION]
+  aicode version DIR X.Y.Z        Set the project package version
+  aicode publish DIR NAME         Publish a checked immutable release to --registry DIR
+  aicode search [PREFIX]          List names and versions in --registry DIR
   aicode list DIR                 Inspect versions and SHA-256 pins
   aicode install DIR              Restore missing or damaged pinned snapshots
   aicode update DIR [ALIAS...]    Explicitly refresh selected pins or all of them
@@ -45,6 +50,9 @@ const HELP: &str = "AICode | Rust compiler and runtime
   aicode batch SOURCE             Process JSON lines on stdin
   aicode bench SOURCE [INPUT]     Measure repeated calls after compilation
 
+Use --registry DIR before the command to select a local package registry.
+Use --env NAME before the command to select a project environment.
+Use --locked to require a matching aicode.lock and forbid package edits.
 For a temporary library use --lib NAME=DIR or --lib NAME=std:math before the command.
 For run, batch or test, grant access before the command:
   --fs-read DIR      Read files only
@@ -165,7 +173,7 @@ fn file_entry<'a>(project: &'a Project, stem: &'a str) -> Result<&'a Program> {
     ))
 }
 
-fn project(path: &str, libs: &BTreeMap<String, String>) -> Result<Project> {
+fn project(path: &str, libs: &packages::Options) -> Result<Project> {
     Project::compile(&project_sources(path, libs)?)
 }
 
@@ -179,7 +187,7 @@ fn grouped_stem<'a>(path: &'a str, text: &str) -> Option<&'a str> {
     file.file_stem()?.to_str().filter(|s| !s.contains('.'))
 }
 
-fn project_sources(path: &str, libs: &BTreeMap<String, String>) -> Result<packages::Sources> {
+fn project_sources(path: &str, libs: &packages::Options) -> Result<packages::Sources> {
     let mut files = BTreeMap::new();
     if Path::new(path).is_dir() {
         collect_files(path, &mut files)?;
@@ -392,7 +400,7 @@ fn session_request(
 
 // A fix is a preview unless --write names an existing regular .ai file.
 // Checks always run with default (no external access) permissions.
-fn fix(out: &mut impl Write, args: &[String], libs: &BTreeMap<String, String>) -> Result<bool> {
+fn fix(out: &mut impl Write, args: &[String], libs: &packages::Options) -> Result<bool> {
     let write = args.last().is_some_and(|arg| arg == "--write");
     let args = &args[..args.len() - usize::from(write)];
     let usage = || {
@@ -488,17 +496,27 @@ fn bench(program: &Program, input: &Value, out: &mut impl Write) -> Result<()> {
 fn cli(out: &mut impl Write) -> Result<bool> {
     let all = std::env::args().skip(1).collect::<Vec<_>>();
     let mut args = all.as_slice();
-    let mut libs = BTreeMap::new();
+    let mut libs = packages::Options::default();
     let mut access = Access::default();
-    while let [flag, arg, rest @ ..] = args {
+    while let Some(flag) = args.first() {
+        if flag == "--locked" && !libs.locked {
+            libs.locked = true;
+            args = &args[1..];
+            continue;
+        }
+        let [flag, arg, rest @ ..] = args else { break };
         match flag.as_str() {
+            "--registry" if libs.registry.is_none() && !arg.is_empty() => {
+                libs.registry = Some(arg.into())
+            }
+            "--env" if libs.environment.is_none() => libs.environment = Some(arg.clone()),
             "--lib" => {
                 let invalid = || Error::new("library", flag, "Use a unique --lib NAME=DIR.");
                 let (name, dir) = arg.split_once('=').ok_or_else(invalid)?;
                 if name.is_empty()
                     || name.contains('.')
                     || dir.is_empty()
-                    || libs.insert(name.to_owned(), dir.to_owned()).is_some()
+                    || libs.extra.insert(name.to_owned(), dir.to_owned()).is_some()
                 {
                     return Err(invalid());
                 }
@@ -511,6 +529,20 @@ fn cli(out: &mut impl Write) -> Result<bool> {
     let cmd = args.first().map_or("help", String::as_str);
     let path = args.get(1).map_or("", String::as_str);
     let usage = || Error::new("usage", "", "Run aicode help for command syntax.");
+    if libs.locked
+        && (!libs.extra.is_empty()
+            || matches!(
+                cmd,
+                "init" | "add" | "update" | "remove" | "lock" | "version"
+            )
+            || (cmd == "env" && args.len() > 2))
+    {
+        return Err(Error::new(
+            "locked",
+            cmd,
+            "Locked mode disallows temporary libraries and dependency changes.",
+        ));
+    }
     if !access.is_empty() && !matches!(cmd, "run" | "batch" | "test") {
         return Err(usage());
     }
@@ -528,6 +560,8 @@ fn cli(out: &mut impl Write) -> Result<bool> {
                     | "net"
                     | "sql"
                     | "pkg"
+                    | "env"
+                    | "registry"
                     | "project"
                     | "types"
                     | "classes"
@@ -545,6 +579,8 @@ fn cli(out: &mut impl Write) -> Result<bool> {
                 ("net", include_str!("../prompts/net.md")),
                 ("sql", include_str!("../prompts/sql.md")),
                 ("pkg", include_str!("../prompts/pkg.md")),
+                ("env", include_str!("../prompts/env.md")),
+                ("registry", include_str!("../prompts/registry.md")),
                 ("edit", include_str!("../prompts/edit.md")),
                 ("project", include_str!("../prompts/project.md")),
                 ("types", include_str!("../prompts/types.md")),
@@ -560,8 +596,15 @@ fn cli(out: &mut impl Write) -> Result<bool> {
         }
         ("guide", 2) if path == "json" => writeln!(out, "{JSON_GUIDE}").map_err(io_error)?,
         ("std", 1 | 2) => write!(out, "{}", packages::index(path)?).map_err(io_error)?,
-        ("init" | "add" | "list" | "install" | "update" | "remove", 2..) if libs.is_empty() => {
-            report(out, packages::command(cmd, path, &args[2..])?)?;
+        ("search", 1 | 2) if libs.extra.is_empty() && libs.environment.is_none() => {
+            report(out, packages::registry::search(&libs, path)?)?;
+        }
+        (
+            "init" | "add" | "list" | "install" | "update" | "remove" | "lock" | "env" | "publish"
+            | "version",
+            2..,
+        ) if libs.extra.is_empty() => {
+            report(out, packages::command(cmd, path, &args[2..], &libs)?)?;
         }
         ("info", 1) => report(out, result(Ok(aicode::info())))?,
         ("selftest", 1) => report(out, suite::selftest()?)?,
@@ -636,7 +679,11 @@ fn cli(out: &mut impl Write) -> Result<bool> {
                 } else {
                     file_entry(&functions, name)?
                 }
-            } else if !libs.is_empty() || Path::new(path).is_dir() {
+            } else if !libs.extra.is_empty()
+                || libs.environment.is_some()
+                || libs.locked
+                || Path::new(path).is_dir()
+            {
                 functions = project(path, &libs)?;
                 functions.function("main")?
             } else {

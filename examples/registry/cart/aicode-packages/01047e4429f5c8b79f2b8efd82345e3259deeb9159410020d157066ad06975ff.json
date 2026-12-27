@@ -1,0 +1,7 @@
+{
+  "version": "1.0.0",
+  "functions": {
+    "total": "# Price in cents, with a nonnegative quantity.\nint price int qty\nassert ge price 0\nassert ge qty 0\nreturn mul price qty\n"
+  },
+  "libraries": {}
+}

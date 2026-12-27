@@ -1,0 +1,5 @@
+[
+  {"input":{"price":250,"qty":3},"expect":750},
+  {"input":{"price":39,"qty":0},"expect":0},
+  {"input":{"price":39,"qty":-2},"error":"assertion"}
+]

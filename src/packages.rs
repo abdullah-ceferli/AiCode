@@ -1,5 +1,5 @@
-//! Offline dependencies for compact projects. Only explicit package commands
-//! read upstream paths. A normal compile reads the pins and local snapshots.
+//! Project dependencies are loaded offline. Explicit package commands may read
+//! local sources. An explicit registry can supply missing pinned releases.
 use super::{collect_files, io_error, read};
 use aicode::{Error, MAX_BYTES, MAX_MODULES, MAX_NAME, Project, Result, parse_json};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
@@ -12,6 +12,20 @@ use std::path::{Path, PathBuf};
 
 pub const MANIFEST: &str = "aicode.json";
 const CACHE: &str = "aicode-packages";
+const LOCK: &str = "aicode.lock";
+#[path = "environments.rs"]
+mod environments;
+#[path = "registry.rs"]
+pub mod registry;
+use environments::{check_lock, clone_env, commit, environment, lock_for};
+
+#[derive(Default)]
+pub struct Options {
+    pub extra: Sources,
+    pub registry: Option<PathBuf>,
+    pub environment: Option<String>,
+    pub locked: bool,
+}
 const MAX_DIRECT: usize = 64;
 pub type Sources = BTreeMap<String, String>;
 type Libraries = BTreeMap<String, Sources>;
@@ -31,7 +45,7 @@ standard! {
     "records" => ["index", "matching", "numbers", "strings"],
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Pin {
     source: String,
@@ -91,7 +105,7 @@ fn check_source(s: &str) -> Result<()> {
         return Err(Error::new(
             "package_source",
             s,
-            "Use std:NAME or a local directory.",
+            "Use std:NAME, reg:NAME or a local directory.",
         ));
     }
     Ok(())
@@ -135,6 +149,9 @@ fn manifest(root: &Path) -> Result<Option<Manifest>> {
     }
     for (alias, pin) in &m.dependencies {
         check_source(&pin.source)?;
+        if let Some(spec) = pin.source.strip_prefix("reg:") {
+            registry::validate(spec, &pin.version)?;
+        }
         if !valid_name(alias)
             || !valid_version(&pin.version)
             || pin.sha256.len() != 64
@@ -290,20 +307,69 @@ fn link(libs: &mut Libraries, alias: &str, data: Snapshot) -> Result<()> {
     Ok(())
 }
 
-fn dependencies(root: &Path, info: &Manifest) -> Result<Libraries> {
+// Automatic restore is opt-in and limited to missing registry snapshots.
+// Damaged content always requires an explicit install. Never follow arbitrary
+// paths in a manifest while checking or running a project.
+fn load_pin(home: &Path, alias: &str, pin: &Pin, options: &Options) -> Result<Snapshot> {
+    match installed(home, alias, pin) {
+        Err(e)
+            if e.code == "package_missing"
+                && options.registry.is_some()
+                && pin.source.starts_with("reg:") =>
+        {
+            restore(home, home, alias, pin, options)
+        }
+        answer => answer,
+    }
+}
+
+fn restore(
+    root: &Path,
+    home: &Path,
+    alias: &str,
+    pin: &Pin,
+    options: &Options,
+) -> Result<Snapshot> {
+    let data = if let Some(spec) = pin.source.strip_prefix("reg:") {
+        registry::resolve(options, spec, Some(&pin.version))?
+    } else {
+        upstream(root, &pin.source, options)?
+    };
+    verify(alias, pin, &data)?;
+    store(home, pin, &data)?;
+    Ok(data)
+}
+
+fn dependencies(root: &Path, info: &Manifest, options: &Options) -> Result<Libraries> {
+    let lock = environments::check_pins(root, info, options.locked)?;
     let mut libs = Libraries::new();
     for (alias, pin) in &info.dependencies {
-        link(&mut libs, alias, installed(root, alias, pin)?)?;
+        link(&mut libs, alias, load_pin(root, alias, pin, options)?)?;
     }
+    check_lock(root, info, &libs, lock)?;
     Ok(libs)
 }
 
-pub fn with_libraries(root: Option<&Path>, files: Sources, flags: &Sources) -> Result<Sources> {
+pub fn with_libraries(root: Option<&Path>, files: Sources, flags: &Options) -> Result<Sources> {
     let mut libs = match root {
-        Some(dir) => dependencies(dir, &manifest(dir)?.unwrap_or_default())?,
+        Some(dir) => {
+            let home = environment(dir, flags.environment.as_deref())?;
+            let info = manifest(&home)?;
+            if info.is_none() && (flags.environment.is_some() || flags.locked) {
+                return Err(err(&home, "Expected a managed project."));
+            }
+            dependencies(&home, &info.unwrap_or_default(), flags)?
+        }
+        None if flags.environment.is_some() || flags.locked => {
+            return Err(Error::new(
+                "environment",
+                "",
+                "Select a managed project directory.",
+            ));
+        }
         None => Libraries::new(),
     };
-    for (alias, dir) in flags {
+    for (alias, dir) in &flags.extra {
         let sources = if let Some(name) = dir.strip_prefix("std:") {
             standard(name)?.functions
         } else {
@@ -316,10 +382,13 @@ pub fn with_libraries(root: Option<&Path>, files: Sources, flags: &Sources) -> R
     Ok(flatten(files, libs))
 }
 
-fn upstream(root: &Path, source: &str) -> Result<Snapshot> {
+fn upstream(root: &Path, source: &str, options: &Options) -> Result<Snapshot> {
     check_source(source)?;
     if let Some(name) = source.strip_prefix("std:") {
         return standard(name);
+    }
+    if let Some(spec) = source.strip_prefix("reg:") {
+        return registry::resolve(options, spec, None);
     }
     let path = root
         .join(source)
@@ -329,23 +398,27 @@ fn upstream(root: &Path, source: &str) -> Result<Snapshot> {
         return Err(err(root, "A project cannot add itself."));
     }
     let info = manifest(&path)?.unwrap_or_default();
+    let libraries = dependencies(&path, &info, &Options::default())?;
+    snapshot(&path, &info, libraries)
+}
+
+fn snapshot(path: &Path, info: &Manifest, libraries: Libraries) -> Result<Snapshot> {
     let mut functions = Sources::new();
     collect_files(
         path.to_str()
-            .ok_or_else(|| err(&path, "Expected UTF-8 path."))?,
+            .ok_or_else(|| err(path, "Expected UTF-8 path."))?,
         &mut functions,
     )?;
     if functions.is_empty() || !functions.keys().all(|s| valid_name(s)) {
-        return Err(err(&path, "Expected .ai files named after functions."));
+        return Err(err(path, "Expected .ai files named after functions."));
     }
     for body in functions.values_mut() {
         *body = body.replace("\r\n", "\n");
     }
-    let libraries = dependencies(&path, &info)?;
     // Reject incomplete packages before changing the caller's pins. No source runs here.
     Project::compile(&flatten(functions.clone(), libraries.clone()))?;
     Ok(Snapshot {
-        version: info.version,
+        version: info.version.clone(),
         functions,
         libraries,
     })
@@ -364,18 +437,24 @@ fn store(root: &Path, pin: &Pin, data: &Snapshot) -> Result<()> {
     write_json(&path, data)
 }
 
-fn pin(root: &Path, source: &str) -> Result<Pin> {
-    let data = upstream(root, source)?;
+fn pin(root: &Path, home: &Path, source: &str, options: &Options) -> Result<Pin> {
+    let data = upstream(root, source, options)?;
     let pin = Pin {
         source: source.into(),
         version: data.version.clone(),
         sha256: digest(&data),
     };
-    store(root, &pin, &data)?;
+    store(home, &pin, &data)?;
     Ok(pin)
 }
 
-fn add(root: &Path, info: &mut Manifest, args: &[String]) -> Result<()> {
+fn add(
+    root: &Path,
+    home: &Path,
+    info: &mut Manifest,
+    args: &[String],
+    options: &Options,
+) -> Result<()> {
     if info.dependencies.len() + args.len() > MAX_DIRECT {
         return Err(err(root, "Use at most 64 direct dependencies."));
     }
@@ -383,7 +462,11 @@ fn add(root: &Path, info: &mut Manifest, args: &[String]) -> Result<()> {
         let (alias, source) = spec
             .split_once('=')
             .or_else(|| spec.strip_prefix("std:").map(|n| (n, spec.as_str())))
-            .ok_or_else(|| err(root, "Use std:NAME, ALIAS=std:NAME or ALIAS=DIR."))?;
+            .or_else(|| {
+                spec.strip_prefix("reg:")
+                    .map(|s| (s.split('@').next().unwrap(), spec.as_str()))
+            })
+            .ok_or_else(|| err(root, "Use std:NAME, ALIAS=DIR or reg:NAME[@VERSION]."))?;
         if !valid_name(alias) || info.dependencies.contains_key(alias) {
             return Err(Error::new(
                 "package_alias",
@@ -391,12 +474,19 @@ fn add(root: &Path, info: &mut Manifest, args: &[String]) -> Result<()> {
                 "Expected a new, valid library alias.",
             ));
         }
-        info.dependencies.insert(alias.into(), pin(root, source)?);
+        info.dependencies
+            .insert(alias.into(), pin(root, home, source, options)?);
     }
     Ok(())
 }
 
-fn update(root: &Path, info: &mut Manifest, args: &[String]) -> Result<()> {
+fn update(
+    root: &Path,
+    home: &Path,
+    info: &mut Manifest,
+    args: &[String],
+    options: &Options,
+) -> Result<()> {
     let selected: BTreeSet<_> = args.iter().collect();
     for alias in &selected {
         if !info.dependencies.contains_key(*alias) {
@@ -409,16 +499,20 @@ fn update(root: &Path, info: &mut Manifest, args: &[String]) -> Result<()> {
     }
     for (alias, current) in &mut info.dependencies {
         if selected.is_empty() || selected.contains(alias) {
-            *current = pin(root, &current.source)?;
+            *current = pin(root, home, &current.source, options)?;
         }
     }
     Ok(())
 }
 
-pub fn command(cmd: &str, dir: &str, args: &[String]) -> Result<Value> {
+pub fn command(cmd: &str, dir: &str, args: &[String], options: &Options) -> Result<Value> {
     let root = Path::new(dir);
-    let path = root.join(MANIFEST);
-    if (matches!(cmd, "init" | "list" | "install") && !args.is_empty())
+    let home = environment(root, options.environment.as_deref())?;
+    let path = home.join(MANIFEST);
+    if (matches!(cmd, "init" | "list" | "install" | "lock") && !args.is_empty())
+        || (cmd == "env" && args.len() > 1)
+        || (matches!(cmd, "publish" | "version") && args.len() != 1)
+        || (cmd == "init" && options.environment.is_some())
         || (matches!(cmd, "add" | "remove") && args.is_empty())
         || dir.is_empty()
     {
@@ -442,13 +536,49 @@ pub fn command(cmd: &str, dir: &str, args: &[String]) -> Result<Value> {
             let mut cases = File::create_new(root.join("cases.json")).map_err(io_error)?;
             writeln!(cases, "{}", json!([{"input":{},"expect":0}])).map_err(io_error)?;
         }
-        write_json(&path, &Manifest::default())?;
+        if present(&home.join(LOCK), false)? {
+            return Err(err(
+                &path,
+                "Existing aicode.lock. Restore the manifest first.",
+            ));
+        }
+        commit(&home, &Manifest::default(), &Libraries::new())?;
         return Ok(json!({"ok":true,"manifest":path}));
     }
-    let mut info = manifest(root)?.ok_or_else(|| err(&path, "Run aicode init DIR first."))?;
+    let mut info = manifest(&home)?.ok_or_else(|| err(&path, "Run aicode init DIR first."))?;
+    let lock = if matches!(cmd, "lock" | "publish" | "env") || (cmd == "list" && options.locked) {
+        None
+    } else {
+        environments::check_pins(&home, &info, options.locked)?
+    };
     match cmd {
-        "add" => add(root, &mut info, args)?,
-        "update" => update(root, &mut info, args)?,
+        "version" => {
+            if !valid_version(&args[0]) {
+                return Err(err(root, "Use a numeric package version X.Y.Z."));
+            }
+            info.version = args[0].clone();
+            write_json(&path, &info)?;
+            return Ok(json!({"ok":true,"version":info.version}));
+        }
+        "publish" => {
+            let libs = dependencies(&home, &info, options)?;
+            return registry::publish(options, &args[0], snapshot(root, &info, libs)?);
+        }
+        "env" => {
+            let libs = dependencies(&home, &info, options)?;
+            if let Some(name) = args.first() {
+                let new_home = clone_env(root, &home, name, &info, &libs)?;
+                return Ok(
+                    json!({"ok":true,"environment":name,"directory":new_home,"dependencies":info.dependencies}),
+                );
+            }
+            return Ok(
+                json!({"ok":true,"directory":home,"environment":options.environment,"locked":present(&home.join(LOCK),false)?,"dependencies":info.dependencies,"libraries":libs.keys().collect::<Vec<_>>()}),
+            );
+        }
+        "lock" => {}
+        "add" => add(root, &home, &mut info, args, options)?,
+        "update" => update(root, &home, &mut info, args, options)?,
         "remove" => {
             for alias in args {
                 if info.dependencies.remove(alias).is_none() {
@@ -458,25 +588,32 @@ pub fn command(cmd: &str, dir: &str, args: &[String]) -> Result<Value> {
         }
         "install" => {
             for (alias, pin) in &info.dependencies {
-                if installed(root, alias, pin).is_err() {
-                    let data = upstream(root, &pin.source)?;
-                    verify(alias, pin, &data)?;
-                    store(root, pin, &data)?;
+                if installed(&home, alias, pin).is_err() {
+                    restore(root, &home, alias, pin, options)?;
                 }
             }
         }
         "list" => {
+            if options.locked {
+                dependencies(&home, &info, options)?;
+            }
             return Ok(
                 json!({"ok":true, "version":info.version, "dependencies":info.dependencies}),
             );
         }
         _ => unreachable!(),
     }
-    if cmd != "remove" {
-        dependencies(root, &info)?;
+    let mut libs = Libraries::new();
+    for (alias, pin) in &info.dependencies {
+        link(&mut libs, alias, load_pin(&home, alias, pin, options)?)?;
     }
-    if cmd != "install" {
-        write_json(&path, &info)?;
+    match cmd {
+        "install" => check_lock(&home, &info, &libs, lock)?,
+        "lock" => {
+            present(&home.join(LOCK), false)?;
+            write_json(&home.join(LOCK), &lock_for(&info, &libs))?;
+        }
+        _ => commit(&home, &info, &libs)?,
     }
     Ok(json!({"ok":true,"dependencies":info.dependencies.keys().collect::<Vec<_>>()}))
 }

@@ -19,7 +19,7 @@ dependencies = [
 
 [[package]]
 name = "aicode"
-version = "1.7.0"
+version = "1.9.0"
 dependencies = [
  "mysql",
  "rusqlite",

@@ -1,0 +1,5 @@
+# Price in cents, with a nonnegative quantity.
+int price int qty
+assert ge price 0
+assert ge qty 0
+return mul price qty

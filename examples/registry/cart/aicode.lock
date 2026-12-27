@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "dependencies": {
+    "prices": {
+      "source": "reg:prices@^1.0.0",
+      "version": "1.0.0",
+      "sha256": "01047e4429f5c8b79f2b8efd82345e3259deeb9159410020d157066ad06975ff"
+    }
+  },
+  "libraries": {
+    "prices": "60e28599e86510b663182ce50ab1c16db236e5dfa0f164e04159d5795019807d"
+  }
+}
