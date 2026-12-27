@@ -1,6 +1,32 @@
-# AICode version 1 contract
+# AICode protocol 1 contract
 
-Use `aicode info` to identify the installed compiler. Read `result.protocol` for the host interface and `result.version` for the release. Versions 1.0.0 through 1.9.0 report protocol 1. Version 1.1 adds a `features` array containing `function_blocks`, `typed_recursion` and `constants`. Older installations may omit it.
+Use `aicode info` to identify the installed compiler. Read `result.protocol` for the host interface and `result.version` for the release. Versions 1.0.0 through 2.0.0 report protocol 1. Version 1.1 adds a `features` array containing `function_blocks`, `typed_recursion` and `constants`. Older installations may omit it.
+
+## Changes in 2.0
+
+The host interface remains protocol 1. Feature flags include `web_routes`, `http_server`, `middleware` and `request_transactions`. Project selection supports `--locked`, `--env`, `--registry` and temporary libraries under the same rules as `run`. Only `serve` and `request` execute handlers. Both honor host access flags.
+
+| Command | Result |
+| --- | --- |
+| `routes DIR` | Validate all entry points and return an array of `{method,path,chain}` records. |
+| `request DIR METHOD TARGET [BODY]` | Dispatch without HTTP. BODY is JSON, `@file` or `-`, and headers are empty. The CLI wraps `{status,body}` in `ok/result`. Status 405 includes an `allow` list. HTTP errors are completed responses, while execution failures use CLI errors. |
+| `serve DIR [PORT]` | Bind IPv4 loopback, default 8080. Port 0 selects a free port. The first stdout line is `{"ok":true,"url":"http://127.0.0.1:PORT","port":PORT}` with the actual numeric port substituted. HTTP responses contain just the body. Execution failures return a generic 500. |
+
+A project has a `routes.json` object with a required `routes` map and optional `middleware` array. Keys are an uppercase method, one space and a path. Methods are GET, POST, PUT, PATCH and DELETE. A route names a function or a nonempty list ending with a handler. Global middleware precedes per-route middleware. At most eight middleware functions can run per route. Every function accepts no inputs or a single `json req`. Each step has its own VM execution limits. SQL statements count against a shared request budget.
+
+| Request field | Meaning |
+| --- | --- |
+| `method`, `path` | Method and decoded absolute path without the query. |
+| `params`, `query` | String maps. Decode percent escapes once. A plus represents a space only in query fields. Duplicate query keys fail. |
+| `body` | Parsed JSON, or null if absent. GET rejects bodies. |
+| `headers` | Lowercase header names with string values. The HTTP server removes Cookie. |
+| `context` | Initially an empty object. Middleware may replace it with a JSON value. |
+
+Routes match case-sensitive literals made of ASCII letters, digits, `-._~` and named `:param` segments. Names must be unique along a path. A literal wins at the first differing segment, then the method is selected. Equal shapes for the same method fail at startup. There is no trailing slash normalization. Unmatched paths return 404 and unsupported methods on matching paths return 405. Reject malformed escapes, dot segments, empty segments, encoded path separators and control characters.
+
+Middleware accepts `true` to continue and `false` to end with 403. A single `next` field replaces context. Any step may end with an object containing exactly `status` (integer 200–599) and `body`. These two keys together are reserved. Status 204, 205 and 304 require null and omit the HTTP body. Other handler values become 200 responses. The host commits the request's SQL transaction only after a valid response below 400. Use transactional tables with MySQL and avoid statements that implicitly commit. File and network effects are independent.
+
+The development server handles one request per connection. It accepts HTTP/1.1 from loopback with Host set to `127.0.0.1` or `localhost` and the listening port. Nonempty bodies require Content-Length and `application/json`. The server rejects duplicate headers, transfer or content encoding, foreign origins and cross-site browser requests. Limits include 256 routes, 32 segments, 128 query fields, an 8 KiB target, 64 headers within a 16 KiB request head, a five-second request read deadline and 1 MiB each for the request and response bodies.
 
 ## Changes in 1.9
 

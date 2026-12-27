@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>AICode v1.9 · Release notes</title>
+<title>AICode v2.0 · Release notes</title>
 <style>
 :root {
   color-scheme:dark;
@@ -195,14 +195,15 @@ footer a{display:inline-flex;align-items:center;gap:7px;color:var(--accent)}
   <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></symbol>
 </defs></svg>
 <aside class="rail" id="sidebar" aria-label="Update navigation">
-  <a class="brand" href="#v1-9" aria-label="AICode latest release">
+  <a class="brand" href="#v2-0" aria-label="AICode latest release">
     <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#ff8549"/><path d="m12 11-7 7 7 7M24 11l7 7-7 7M21 7l-6 22" fill="none" stroke="#25170f" stroke-width="3.2" stroke-linejoin="round"/></svg>
     <b>AICode</b>
   </a>
   <button class="close btn square" aria-label="Close navigation"><svg aria-hidden="true" class="i "><use href="#icon-close"/></svg></button>
   <nav aria-label="Releases and project information">
     <div class="nav-title">Releases</div>
-    <a href="#v1-9" aria-current="location"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v1.9</b><small>Registry</small></span><span class="latest">Latest</span></a>
+    <a href="#v2-0" aria-current="location"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v2.0</b><small>Web APIs</small></span><span class="latest">Latest</span></a>
+    <a href="#v1-9"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v1.9</b><small>Registry</small></span></a>
     <a href="#v1-8"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v1.8</b><small>Environments</small></span></a>
     <a href="#v1-7"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v1.7</b><small>Async</small></span></a>
     <a href="#v1-6"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v1.6</b><small>Errors</small></span></a>
@@ -240,7 +241,7 @@ footer a{display:inline-flex;align-items:center;gap:7px;color:var(--accent)}
   </div>
 </header>
 <main class="wrap">
-  <section id="v1-9" aria-labelledby="head19">
+  <section id="v2-0" aria-labelledby="head20">
     <div class="hero">
       <svg class="hero-graphic" aria-hidden="true" viewBox="0 0 410 310" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -268,17 +269,36 @@ footer a{display:inline-flex;align-items:center;gap:7px;color:var(--accent)}
         <path transform="matrix(.86 .43 -.86 .43 205 96)" d="M-24-20-46 0-24 20M24-20 46 0 24 20M10-33-10 33" fill="none" stroke="#4d251b" stroke-width="10" stroke-linejoin="round"/>
       </svg>
       <div class="hero-copy">
-        <div class="version">v1.9<span></span><small>Latest release</small></div>
-        <h2 id="head19">Local package registry</h2>
-        <p>Publish a library once, choose a version for each project and restore the same code offline.</p>
+        <div class="version">v2.0<span></span><small>Latest release</small></div>
+        <h2 id="head20">Local HTTP APIs</h2>
+        <p>Write a handler in .ai, test a request from the command line and serve the same route on your PC.</p>
       </div>
     </div>
     <div class="facts">
-      <div class="fact"><svg aria-hidden="true" class="i "><use href="#icon-check"/></svg><span><strong>165</strong> tests passed</span></div>
+      <div class="fact"><svg aria-hidden="true" class="i "><use href="#icon-check"/></svg><span><strong>175</strong> tests passed</span></div>
       <div class="fact"><svg aria-hidden="true" class="i "><use href="#icon-cube"/></svg><span><strong>2,191</strong> replies matched</span></div>
-      <div class="fact"><svg aria-hidden="true" class="i "><use href="#icon-func"/></svg><span><strong>74</strong> files compared</span></div>
+      <div class="fact"><svg aria-hidden="true" class="i "><use href="#icon-func"/></svg><span><strong>42</strong> HTTP requests</span></div>
     </div>
     <h3 class="whats-new">What’s new</h3>
+    <div class="changes">
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-web"/></svg></div><div><h4>Run a local server</h4><p>Start <code>aicode serve examples/web 8080</code> and open <code>http://127.0.0.1:8080/health</code>. The server compiles the project once and answers with JSON. Stop it with Ctrl+C.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-link"/></svg></div><div><h4>Connect URLs to functions</h4><p>Map <code>GET /hello/:name</code> to <code>hello</code> in <code>routes.json</code>. The function receives the name, query values and other request data in <code>json req</code>.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-func"/></svg></div><div><h4>Validate before saving</h4><p>The notes example uses middleware to trim input and reject blank messages with HTTP 422. A valid note returns 201. Middleware and the handler share a database transaction.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-db"/></svg></div><div><h4>Keep data across requests</h4><p>Run <code>aicode --db notes.db serve examples/web 8080</code> to try the SQLite notes API. The <a href="#benchmarks">test results</a> include a check that saved notes survive a restart.</p></div></div>
+    </div>
+    <details>
+      <summary><svg aria-hidden="true" class="i "><use href="#icon-code"/></svg>Example · Try a route without a server <svg aria-hidden="true" class="i arrow"><use href="#icon-arrow"/></svg></summary>
+      <div class="sample">
+        <button class="copy btn"><svg aria-hidden="true" class="i "><use href="#icon-copy"/></svg><span aria-live="polite">Copy</span></button>
+        <pre id="snippet">.\aicode.exe <b>--locked</b> <b>routes</b> examples/web
+.\aicode.exe <b>--locked</b> <b>request</b> examples/web GET '/hello/Bak%C4%B1?greeting=Salam'</pre>
+        <p>Run in PowerShell from the AICode folder. You should see four routes and the message <strong>Salam, Bakı</strong>. Use <code>.\aicode.exe guide web</code> for the optional AI prompt.</p>
+      </div>
+    </details>
+  </section>
+  <section class="release" id="v1-9" aria-labelledby="head19">
+    <div class="eyebrow"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg>v1.9</div>
+    <h2 id="head19" style="margin-bottom:22px">Local package registry</h2>
     <div class="changes">
       <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-cube"/></svg></div><div><h4>Publish to a local folder</h4><p>Choose a folder with <code>--registry DIR</code>. Use <code>publish</code> to bundle a library with its dependencies and <code>search</code> to see available versions.</p></div></div>
       <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-link"/></svg></div><div><h4>Choose compatible versions</h4><p>Use <code>reg:prices@1.0.0</code> for one release or <code>reg:prices@^1.0.0</code> to allow newer 1.x versions. Run <code>update</code> to install a newer compatible release.</p></div></div>
@@ -289,7 +309,7 @@ footer a{display:inline-flex;align-items:center;gap:7px;color:var(--accent)}
       <summary><svg aria-hidden="true" class="i "><use href="#icon-code"/></svg>Example · Run the locked cart <svg aria-hidden="true" class="i arrow"><use href="#icon-arrow"/></svg></summary>
       <div class="sample">
         <button class="copy btn"><svg aria-hidden="true" class="i "><use href="#icon-copy"/></svg><span aria-live="polite">Copy</span></button>
-        <pre id="snippet">.\aicode.exe <b>--locked</b> <b>test</b> examples/registry/cart
+        <pre id="snippet19">.\aicode.exe <b>--locked</b> <b>test</b> examples/registry/cart
 .\aicode.exe <b>--locked</b> <b>run</b> examples/registry/cart '{"price":250,"qty":3}'</pre>
         <p>Run both commands in PowerShell from the AICode folder. All three cases pass. The cart returns <strong>750</strong> cents for three items at 250 cents each. Run <code>.\aicode.exe guide registry</code> for publishing commands.</p>
       </div>
@@ -601,7 +621,11 @@ footer a{display:inline-flex;align-items:center;gap:7px;color:var(--accent)}
     </details>
   </section>
   <section class="bench" id="benchmarks" aria-labelledby="head-perf">
-    <h3 id="head-perf"><svg aria-hidden="true" class="i "><use href="#icon-chart"/></svg>v1.9 packages and v1.8 environments</h3>
+    <h3 id="head-perf"><svg aria-hidden="true" class="i "><use href="#icon-chart"/></svg>v2.0 HTTP APIs</h3>
+    <p>All 175 Rust tests passed. The new tests cover routing, concurrent connections, middleware, malformed input and SQL rollback. All 2,191 replies across 16 programs matched v1.9, including 317 errors.</p>
+    <p>The web example passed 42 requests on a local HTTP server. A separate process read back the saved note after the server stopped. Reproduce the check with <code>python benchmarks/v20/verify.py</code>.</p>
+    <p>All 76 existing example and library files packed identically in v1.9 and v2.0. They used 2,283 tokens on <code>o200k_base</code> and 2,284 on <code>cl100k_base</code>. The default guide stayed at 201 tokens. The optional web guide uses 114 and 113 tokens respectively.</p>
+    <h3 style="margin-top:32px"><svg aria-hidden="true" class="i "><use href="#icon-chart"/></svg>v1.9 packages and v1.8 environments</h3>
     <p>All 158 Rust tests passed in v1.8 and all 165 passed in v1.9. Both releases matched 2,191 replies from v1.7 across 16 programs, including 317 errors.</p>
     <p>In the offline cart test, updating the trial environment to <code>prices</code> 1.1.0 changed its result to 751. The default stayed on 1.0.0 and returned 750. Reproduce the check with <code>python benchmarks/v19/verify.py</code>.</p>
     <p>All 74 existing example and library files packed identically in v1.7 and v1.9. The totals stayed at 2,255 tokens on <code>o200k_base</code> and 2,256 on <code>cl100k_base</code>. The default guide stayed at 201 tokens.</p>
@@ -780,14 +804,14 @@ footer a{display:inline-flex;align-items:center;gap:7px;color:var(--accent)}
   </section>
   <section class="plan" id="roadmap" aria-labelledby="head-plan">
     <div class="eyebrow"><svg aria-hidden="true" class="i "><use href="#icon-road"/></svg>Planned</div>
-    <h2 id="head-plan">Roadmap to v2.0</h2>
-    <p>The next proposed release builds on the local package registry. Features may change.</p>
+    <h2 id="head-plan">Roadmap after v2.0</h2>
+    <p>The web runtime is available in v2.0. The next proposed step is to build reusable frameworks on top of it.</p>
     <ol>
-      <li><span class="mono">v2.0</span><div><strong>AICode application framework</strong><p>Build a web app in .ai files with an HTTP server, routes, middleware and database access.</p></div></li>
+      <li><span class="mono">Next</span><div><strong>Application frameworks</strong><p>Package common routes, validation and data access as libraries that several projects can share.</p></div></li>
     </ol>
     <p class="ongoing"><strong>Across releases</strong> · Track token counts, coding time and first-try accuracy on the same tasks across AI models.</p>
   </section>
-  <footer><span>AICode · v1.9.0</span><a href="#v1-9">Back to latest <svg aria-hidden="true" class="i up"><use href="#icon-arrow"/></svg></a></footer>
+  <footer><span>AICode · v2.0.0</span><a href="#v2-0">Back to latest <svg aria-hidden="true" class="i up"><use href="#icon-arrow"/></svg></a></footer>
 </main>
 </div>
 <script>

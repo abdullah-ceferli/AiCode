@@ -15,6 +15,7 @@ pub mod native;
 mod network;
 mod reduce;
 mod vm;
+pub mod web;
 
 pub use common::*;
 use serde_json::Value;
@@ -31,7 +32,7 @@ pub fn info() -> Value {
     serde_json::json!({
         "version":env!("CARGO_PKG_VERSION"),
         "protocol":1,
-        "features":["function_blocks","typed_recursion","constants","native_scalar_loops","structs","enums","type_aliases","classes","methods","constructors","shared_types","traits","interfaces","generic_functions","visibility","try_catch","throw","optional_values","async_functions","spawn","await","project_environments","dependency_lock","local_registry","package_publish","auto_install"],
+        "features":["function_blocks","typed_recursion","constants","native_scalar_loops","structs","enums","type_aliases","classes","methods","constructors","shared_types","traits","interfaces","generic_functions","visibility","try_catch","throw","optional_values","async_functions","spawn","await","project_environments","dependency_lock","local_registry","package_publish","auto_install","web_routes","http_server","middleware","request_transactions"],
         "types":data::Ty::ALL.map(data::Ty::name),
         "limits":{
             "bytes":MAX_BYTES,"instructions":MAX_ROWS,"steps":MAX_STEPS,

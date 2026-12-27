@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 mod packages;
+mod server;
 mod suite;
 use suite::Suite;
 
@@ -20,7 +21,7 @@ const HELP: &str = "AICode | Rust compiler and runtime
   aicode info                     Show protocol version, types and runtime limits
   aicode selftest                 Check this binary with built-in examples offline
   aicode describe SOURCE          Show named inputs, output type and possible I/O
-  aicode guide [data|files|net|sql|pkg|env|registry|project|types|classes|traits|errors|async|edit|all|json]   Print a short model prompt
+  aicode guide [data|files|net|sql|pkg|env|registry|web|project|types|classes|traits|errors|async|edit|all|json]   Print a short model prompt
   aicode std [PREFIX]             Show built-in library signatures
   aicode init DIR                 Create aicode.json and scaffold new directories
   aicode env DIR [NAME]           Inspect the project or copy its pins into a new environment
@@ -33,6 +34,9 @@ const HELP: &str = "AICode | Rust compiler and runtime
   aicode install DIR              Restore missing or damaged pinned snapshots
   aicode update DIR [ALIAS...]    Explicitly refresh selected pins or all of them
   aicode remove DIR ALIAS...      Unlink dependencies, keeping source files
+  aicode routes DIR               Validate routes.json and list checked routes
+  aicode request DIR METHOD TARGET [BODY]  Dispatch a JSON request without a socket
+  aicode serve DIR [PORT]         Serve a JSON API on 127.0.0.1 (default 8080, 0 picks a port)
   aicode schema                   Print the JSON source schema
   aicode api DIR [PREFIX]         List matching function signatures
   aicode focus DIR NAME...        Pack selected bodies and shared signatures
@@ -54,7 +58,7 @@ Use --registry DIR before the command to select a local package registry.
 Use --env NAME before the command to select a project environment.
 Use --locked to require a matching aicode.lock and forbid package edits.
 For a temporary library use --lib NAME=DIR or --lib NAME=std:math before the command.
-For run, batch or test, grant access before the command:
+For run, batch, test, request or serve, grant access before the command:
   --fs-read DIR      Read files only
   --fs DIR           Read and write data files
   --net ORIGIN       HTTP(S) origin or tcp://IP:PORT / udp://IP:PORT (repeatable)
@@ -543,7 +547,7 @@ fn cli(out: &mut impl Write) -> Result<bool> {
             "Locked mode disallows temporary libraries and dependency changes.",
         ));
     }
-    if !access.is_empty() && !matches!(cmd, "run" | "batch" | "test") {
+    if !access.is_empty() && !matches!(cmd, "run" | "batch" | "test" | "request" | "serve") {
         return Err(usage());
     }
     match (cmd, args.len()) {
@@ -562,6 +566,7 @@ fn cli(out: &mut impl Write) -> Result<bool> {
                     | "pkg"
                     | "env"
                     | "registry"
+                    | "web"
                     | "project"
                     | "types"
                     | "classes"
@@ -581,6 +586,7 @@ fn cli(out: &mut impl Write) -> Result<bool> {
                 ("pkg", include_str!("../prompts/pkg.md")),
                 ("env", include_str!("../prompts/env.md")),
                 ("registry", include_str!("../prompts/registry.md")),
+                ("web", include_str!("../prompts/web.md")),
                 ("edit", include_str!("../prompts/edit.md")),
                 ("project", include_str!("../prompts/project.md")),
                 ("types", include_str!("../prompts/types.md")),
@@ -605,6 +611,25 @@ fn cli(out: &mut impl Write) -> Result<bool> {
             2..,
         ) if libs.extra.is_empty() => {
             report(out, packages::command(cmd, path, &args[2..], &libs)?)?;
+        }
+        ("routes", 2) | ("serve", 2 | 3) | ("request", 4 | 5) => {
+            let config = read(File::open(Path::new(path).join("routes.json")).map_err(io_error)?)?;
+            let app = aicode::web::App::compile(&project(path, &libs)?, &config)?;
+            match cmd {
+                "routes" => report(out, result(Ok(app.routes())))?,
+                "request" => {
+                    let body = args.get(4).map(|v| input(Some(v))).transpose()?;
+                    let reply =
+                        app.dispatch(&args[2], &args[3], &BTreeMap::new(), body, &access)?;
+                    report(out, result(Ok(json!(reply))))?;
+                }
+                _ => {
+                    let port = args
+                        .get(2)
+                        .map_or(Ok(8080), |s| s.parse::<u16>().map_err(|_| usage()))?;
+                    server::serve(app, port, access, out)?;
+                }
+            }
         }
         ("info", 1) => report(out, result(Ok(aicode::info())))?,
         ("selftest", 1) => report(out, suite::selftest()?)?,

@@ -1,0 +1,3 @@
+new result object
+put result "ok" true
+return result

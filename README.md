@@ -1,8 +1,56 @@
-# AICode 1.9
+# AICode 2.0
 
 A small programming language implemented in Rust for models that generate text. A file can hold one function or a group of named functions. A model can read just the function it needs and the signatures it calls, change one file, and get a precise compiler or test error back.
 
 AICode handles Unicode text, signed integers, finite floating-point numbers, booleans, typed lists, string-keyed dictionaries and nested JSON. The host chooses which files, network destinations and database a program can access. Direct and mutual recursion use explicit return types. Model compatibility and first-try accuracy need separate evaluation on the models you intend to use.
+
+## What's new in 2.0
+
+Write JSON APIs in ordinary `.ai` functions. The Rust host compiles the project and its [route table](examples/web/routes.json) once at startup. Use the [web example](examples/web) with the Windows binary from the project root.
+
+```powershell
+.\aicode.exe --locked routes examples/web
+.\aicode.exe --locked request examples/web GET '/hello/Bak%C4%B1?greeting=Salam'
+.\aicode.exe --locked --db notes.db serve examples/web 8080
+```
+
+The second command returns `Salam, Bakı` without opening a socket. The third starts a local server. Open [the health endpoint](http://127.0.0.1:8080/health) or try these commands in a second PowerShell window.
+
+```powershell
+$uri = 'http://127.0.0.1:8080/notes'
+Invoke-RestMethod -Method Post -Uri $uri -ContentType 'application/json' -Body '{"text":"First note"}'
+Invoke-RestMethod -Uri $uri
+```
+
+The example trims input, returns 422 for invalid text, saves valid notes in SQLite and returns the 100 newest first. Stop with Ctrl+C. Restart after source changes. Use `python benchmarks/v20/verify.py` to check routing and database persistence with a temporary database.
+
+### Write your own route
+
+Create a directory containing these two files. An existing project can also use a route table with functions across multiple files.
+
+**routes.json**
+
+```json
+{"routes":{"GET /hello/:name":"hello"}}
+```
+
+**hello.ai**
+
+```text
+json req
+set name as str get get req "params" "name"
+return cat "Hello, " name
+```
+
+Run `aicode request DIR GET /hello/Ada` and expect `{"ok":true,"result":{"status":200,"body":"Hello, Ada"}}`. Use `aicode guide web` for the compact AI prompt. The default prompt is unchanged.
+
+- An entry such as `"POST /notes":["validate","createNote"]` runs middleware before the final handler. Top-level `"middleware":["guard"]` runs first on every matched route.
+- Middleware can return `true` to continue, `false` for 403, `{"next":data}` to set the next function's `req.context`, or an explicit response. See [notes.ai](examples/web/notes.ai).
+- A handler takes no inputs or `json req`. Read fields with `get req "body"`, `get req "query"` and similar expressions. Return a value for 200 or construct an object containing `status` and `body`.
+- Database access needs a host grant. Middleware and the handler share a transaction for that request. Responses below 400 commit. SQL errors that escape the app, invalid responses and 4xx/5xx results abandon the transaction. External file and network effects cannot be rolled back. Use a SQLite file for persistent data. The notes example uses SQLite syntax. Other apps can use `--mysql ENV_NAME` with MySQL statements.
+- `serve` is a loopback HTTP/1.1 development server with four workers, JSON responses and same-origin browser checks. It does not provide TLS, authentication, static hosting, cross-origin access or WebSockets. Use only trusted projects. For a separate browser frontend, proxy the API through the same origin. See the [protocol](PROTOCOL.md) for the exact request contract and limits.
+
+Rust hosts can embed `aicode::web::App` and reuse the same routing and middleware through `App::compile` and `App::dispatch`. Native `build` and `export` continue to target individual programs. The server runs through the AICode host.
 
 ## What's new in 1.9
 
@@ -522,7 +570,7 @@ Try an in-memory SQLite database in PowerShell. The first command returns `[{"an
 .\aicode.exe --db :memory: test examples/notes.ai examples/notes.cases.json
 ```
 
-Choose one database per invocation. Put the flag before `run`, `batch` or `test`, or before input to a native executable. The default gives the program no database access.
+Choose one database per invocation. Put the flag before `run`, `batch`, `test`, `request` or `serve`, or before input to a native executable. The default gives the program no database access.
 
 | Host flag | Connection |
 | --- | --- |
@@ -608,7 +656,7 @@ Use `json` for any JSON value, including null. Use `new o object` or `new a arra
 
 ### Data files
 
-File access starts disabled. Supply `--fs-read DIR` for read-only access or `--fs DIR` for reads and writes **before** `run`, `test` or `batch`, or before the input of a compiled executable. A Rust host can call `program.run_with_files(&input, Some(path))` for read/write access. For read-only access, set `access.option("--fs-read", path_str)?` on a default `Access` and call `program.run_with_access(&input, &access)?`. Host commands for reading source code and cases work independently of this setting.
+File access starts disabled. Supply `--fs-read DIR` for read-only access or `--fs DIR` for reads and writes **before** `run`, `test`, `batch`, `request` or `serve`, or before the input of a compiled executable. A Rust host can call `program.run_with_files(&input, Some(path))` for read/write access. For read-only access, set `access.option("--fs-read", path_str)?` on a default `Access` and call `program.run_with_access(&input, &access)?`. Host commands for reading source code and cases work independently of this setting.
 
 | Form | Behavior |
 | --- | --- |

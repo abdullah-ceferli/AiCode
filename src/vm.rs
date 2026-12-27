@@ -322,12 +322,27 @@ impl Program {
     }
 
     fn evaluate(&self, input: &Value, access: Option<&crate::Access>) -> Result<Value> {
+        let mut io = crate::database::State::default();
+        let answer = self.evaluate_in(input, access, &mut io)?;
+        io.finish()?;
+        Ok(answer)
+    }
+
+    // A web request can run several checked entry points in one SQL transaction.
+    // An execution error drops the in-flight transaction without committing.
+    pub(crate) fn evaluate_in(
+        &self,
+        input: &Value,
+        access: Option<&crate::Access>,
+        io: &mut crate::database::State,
+    ) -> Result<Value> {
         let (mut budget, state) = prepare(input, &self.code().inputs, self.registers())?;
+        budget.io = std::mem::take(io);
         if let Some(grant) = access {
             budget.access = grant.clone();
         }
         let answer = self.invoke(state, &mut budget, 1)?;
-        budget.io.finish()?;
+        *io = budget.io;
         Ok(match answer {
             Output::Scalar(v) if self.code().ty() == Ty::Bool => Value::from(v != 0),
             Output::Scalar(v) if self.code().ty() == Ty::Float => Value::from(float(v)),

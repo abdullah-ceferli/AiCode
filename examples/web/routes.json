@@ -1,0 +1,8 @@
+{
+  "routes": {
+    "GET /health": "main",
+    "GET /hello/:name": "hello",
+    "GET /notes": "listNotes",
+    "POST /notes": ["validate", "createNote"]
+  }
+}

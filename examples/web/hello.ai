@@ -1,0 +1,7 @@
+json req
+set name as str get get req "params" "name"
+set queryData get req "query"
+set greeting try as str get queryData "greeting" catch e "Hello"
+new result object
+put result "message" cat greeting cat ", " name
+return result

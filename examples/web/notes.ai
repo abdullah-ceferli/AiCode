@@ -1,0 +1,32 @@
+# A middleware response either supplies cleaned text or ends the request.
+fn validate json req
+  set value try trim as str get get req "body" "text" catch e ""
+  new result object
+  if and gt len value 0 le len value 200
+    put result "next" value
+  else
+    put result "status" 422
+    put result "body" "Enter 1 to 200 characters."
+  end
+  return result
+end
+
+fn ensureNotes
+  exec "CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY, message TEXT NOT NULL)" []
+  return true
+end
+
+fn createNote json req
+  assert call ensureNotes
+  exec "INSERT INTO notes(message) VALUES (?)" as str get req "context"
+  set rows query "SELECT id, message FROM notes WHERE id = last_insert_rowid()" []
+  new result object
+  put result "status" 201
+  put result "body" get rows 0
+  return result
+end
+
+fn listNotes
+  assert call ensureNotes
+  return query "SELECT id, message FROM notes ORDER BY id DESC LIMIT 100" []
+end
