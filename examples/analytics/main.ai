@@ -1,0 +1,4 @@
+set doc load "samples.json"
+set report call summarize doc
+save "report.json" report
+return report

@@ -1,0 +1,5 @@
+[
+  {"input":{"doc":{"name":"demo","rows":[{"score":2},{"score":6.0}]}},"expect":{"name":"demo","scores":[2.0,6.0],"mean":4.0,"deviation":2.0}},
+  {"input":{"doc":{"name":"empty","rows":[]}},"expect":{"name":"empty","scores":[],"mean":0.0,"deviation":0.0}},
+  {"input":{"doc":{"name":"bad","rows":[{"value":2}]}},"error":"missing_key"}
+]

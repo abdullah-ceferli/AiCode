@@ -1,0 +1,5 @@
+[
+  {"input":{"words":["a","b","b","a","b"]},"expect":{"a":2,"b":3}},
+  {"input":{"words":[]},"expect":{}},
+  {"input":{"words":["","中","中"]},"expect":{"":1,"中":2}}
+]

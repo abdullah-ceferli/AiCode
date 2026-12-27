@@ -1,0 +1,128 @@
+{
+  "Iterate items": {
+    "prefix": "each",
+    "description": "Iterate over items and push each result into an existing list.",
+    "body": [
+      "each ${1:item} ${2:items}",
+      "\tpush ${3:results} $1",
+      "end"
+    ]
+  },
+  "Fetch and assert response": {
+    "prefix": "fetch",
+    "description": "Fetch a URL and check the response status. Requires --net.",
+    "body": [
+      "set ${1:response} fetch ${2:url}",
+      "assert eq as int get $1 \"status\" ${3:200}"
+    ]
+  },
+  "Conditional": {
+    "prefix": "if",
+    "description": "Choose one of two values.",
+    "body": [
+      "set ${1:result} ${2:0}",
+      "if ${3:condition}",
+      "\tset $1 ${4:1}",
+      "else",
+      "\tset $1 ${5:2}",
+      "end"
+    ]
+  },
+  "Bound SQL query": {
+    "prefix": "query",
+    "description": "Return rows using a bound parameter. Requires --db or --mysql.",
+    "body": [
+      "return query \"${1:SELECT ? AS answer}\" ${2:42}"
+    ]
+  },
+  "JSON object": {
+    "prefix": "object",
+    "description": "Build an object with a field.",
+    "body": [
+      "new ${1:result} object",
+      "put $1 \"${2:key}\" ${3:42}"
+    ]
+  },
+  "List map": {
+    "prefix": "map",
+    "description": "Transform a list of numbers.",
+    "body": [
+      "return map ${1:items} ${2:x} mul $2 ${3:2}"
+    ]
+  },
+  "Function block": {
+    "prefix": "fn",
+    "description": "Declare a function in a grouped source file.",
+    "body": [
+      "fn ${1:main} ${2:int} ${3:n} -> ${4:int}",
+      "\treturn ${5:n}",
+      "end"
+    ]
+  },
+  "Read-only value": {
+    "prefix": "const",
+    "description": "Define an immutable value.",
+    "body": [
+      "const ${1:LIMIT} ${2:10}"
+    ]
+  },
+  "Declare a type alias": {
+    "prefix": "type",
+    "description": "Name a built-in type before the first function.",
+    "body": [
+      "type ${1:Id} ${2:int}"
+    ]
+  },
+  "Declare an enum": {
+    "prefix": "enum",
+    "description": "Declare a set of string variants.",
+    "body": [
+      "enum ${1:State} ${2:Ready} ${3:Sent} end"
+    ]
+  },
+  "Declare a struct": {
+    "prefix": "struct",
+    "description": "Declare a JSON object with typed fields.",
+    "body": [
+      "struct ${1:Point}",
+      "\t${2:int} ${3:x}",
+      "\t${4:int} ${5:y}",
+      "end"
+    ]
+  },
+  "Construct a struct": {
+    "prefix": "make",
+    "description": "Supply values in the declared order.",
+    "body": [
+      "make ${1:Point} ${2:3} ${3:4}"
+    ]
+  },
+  "Declare a class": {
+    "prefix": "class",
+    "description": "Declare a class with an automatic constructor.",
+    "body": [
+      "class ${1:User} ${2:str} ${3:name} end"
+    ]
+  },
+  "Implement an instance method": {
+    "prefix": "impl",
+    "description": "Add a method with a read-only receiver.",
+    "body": [
+      "impl ${1:User}",
+      "\tfn ${2:greet} -> str",
+      "\t\treturn cat \"Hello \" self.${3:name}",
+      "\tend",
+      "end"
+    ]
+  },
+  "Custom constructor": {
+    "prefix": "ctor",
+    "description": "Inside an impl block, check an argument and initialize the fields.",
+    "body": [
+      "fn new int ${1:price}",
+      "\tassert ge $1 0",
+      "\treturn make ${2:Item} $1",
+      "end"
+    ]
+  }
+}

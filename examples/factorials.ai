@@ -1,0 +1,11 @@
+# File constants are visible inside every function below.
+const ONE 1
+
+fn main int n
+  assert ge n 0
+  return call factorial n
+end
+
+fn factorial int n -> int
+  return if le n ONE ONE mul n call factorial sub n ONE
+end

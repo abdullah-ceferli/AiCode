@@ -1,0 +1,6 @@
+floats xs
+new report dict
+put report "n" len xs
+put report "mean" if eq len xs 0 0.0 div sum xs len xs
+put report "positive" all xs x gt x 0
+return report

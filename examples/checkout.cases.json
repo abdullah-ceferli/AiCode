@@ -1,0 +1,5 @@
+[
+  {"input":{"prices":{"a":1.5,"b":3},"cart":["a","b","a"]},"expect":6.0},
+  {"input":{"prices":{},"cart":[]},"expect":0.0},
+  {"input":{"prices":{},"cart":["unknown"]},"error":"missing_key"}
+]

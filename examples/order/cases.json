@@ -1,0 +1,9 @@
+[
+  {"input":{"prices":[3000,2000],"percent":0},"expect":5000},
+  {"input":{"prices":[3000,2000],"percent":10},"expect":4999},
+  {"input":{"prices":[1000],"percent":100},"expect":0},
+  {"input":{"prices":[],"percent":10},"expect":0},
+  {"input":{"prices":[1001],"percent":5},"expect":1450},
+  {"input":{"prices":[-1],"percent":0},"error":"assertion"},
+  {"input":{"prices":[1001],"percent":101},"error":"assertion"}
+]

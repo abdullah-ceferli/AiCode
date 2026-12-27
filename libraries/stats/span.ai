@@ -1,0 +1,2 @@
+floats xs
+return sub call maximum xs call minimum xs

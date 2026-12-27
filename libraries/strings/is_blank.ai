@@ -1,0 +1,2 @@
+str value
+return eq trim value ""

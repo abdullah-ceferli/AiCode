@@ -1,0 +1,11 @@
+{
+  "inputs": {"label":"str", "id":"int"},
+  "code": [
+    ["trim","clean","label"],
+    ["upper","title","clean"],
+    ["text","num","id"],
+    ["cat","suffix",{"str":" #"},"num"],
+    ["cat","result","title","suffix"],
+    ["return","result"]
+  ]
+}

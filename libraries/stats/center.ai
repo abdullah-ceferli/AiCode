@@ -1,0 +1,3 @@
+floats xs
+set avg call mean xs
+return map xs x sub x avg

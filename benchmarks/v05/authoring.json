@@ -1,0 +1,342 @@
+{
+  "tasks": [
+    {
+      "name": "rule000",
+      "task": "Cap the extra percentage at 15. Apply net to gross using the capped rate.",
+      "cases": [
+        {
+          "input": {
+            "price": 1250,
+            "units": 3,
+            "extra": 2
+          },
+          "expect": 3675
+        },
+        {
+          "input": {
+            "price": 42,
+            "units": 5,
+            "extra": 20
+          },
+          "expect": 178
+        },
+        {
+          "input": {
+            "price": 119,
+            "units": 4,
+            "extra": 6
+          },
+          "expect": 447
+        },
+        {
+          "input": {
+            "price": 10,
+            "units": 1,
+            "extra": 15
+          },
+          "expect": 8
+        }
+      ]
+    },
+    {
+      "name": "rule001",
+      "task": "Charge for one fewer unit when units >= 4, then apply the extra percentage using net.",
+      "cases": [
+        {
+          "input": {
+            "price": 1250,
+            "units": 3,
+            "extra": 2
+          },
+          "expect": 3675
+        },
+        {
+          "input": {
+            "price": 42,
+            "units": 5,
+            "extra": 20
+          },
+          "expect": 134
+        },
+        {
+          "input": {
+            "price": 119,
+            "units": 4,
+            "extra": 6
+          },
+          "expect": 335
+        },
+        {
+          "input": {
+            "price": 10,
+            "units": 1,
+            "extra": 15
+          },
+          "expect": 8
+        }
+      ]
+    },
+    {
+      "name": "rule002",
+      "task": "Return gross minus extra as a flat credit for each unit, with a floor of zero.",
+      "cases": [
+        {
+          "input": {
+            "price": 1250,
+            "units": 3,
+            "extra": 2
+          },
+          "expect": 3744
+        },
+        {
+          "input": {
+            "price": 42,
+            "units": 5,
+            "extra": 20
+          },
+          "expect": 110
+        },
+        {
+          "input": {
+            "price": 119,
+            "units": 4,
+            "extra": 6
+          },
+          "expect": 452
+        },
+        {
+          "input": {
+            "price": 10,
+            "units": 1,
+            "extra": 15
+          },
+          "expect": 0
+        }
+      ]
+    },
+    {
+      "name": "rule003",
+      "task": "Add a flat 40 to net(gross,extra) only when gross is below 500.",
+      "cases": [
+        {
+          "input": {
+            "price": 1250,
+            "units": 3,
+            "extra": 2
+          },
+          "expect": 3675
+        },
+        {
+          "input": {
+            "price": 42,
+            "units": 5,
+            "extra": 20
+          },
+          "expect": 208
+        },
+        {
+          "input": {
+            "price": 119,
+            "units": 4,
+            "extra": 6
+          },
+          "expect": 487
+        },
+        {
+          "input": {
+            "price": 10,
+            "units": 1,
+            "extra": 15
+          },
+          "expect": 48
+        }
+      ]
+    },
+    {
+      "name": "rule004",
+      "task": "Return gross plus extra percent of gross rounded down.",
+      "cases": [
+        {
+          "input": {
+            "price": 1250,
+            "units": 3,
+            "extra": 2
+          },
+          "expect": 3825
+        },
+        {
+          "input": {
+            "price": 42,
+            "units": 5,
+            "extra": 20
+          },
+          "expect": 252
+        },
+        {
+          "input": {
+            "price": 119,
+            "units": 4,
+            "extra": 6
+          },
+          "expect": 504
+        },
+        {
+          "input": {
+            "price": 10,
+            "units": 1,
+            "extra": 15
+          },
+          "expect": 11
+        }
+      ]
+    },
+    {
+      "name": "rule005",
+      "task": "Return the smaller of gross and 250 per unit, then apply net using extra.",
+      "cases": [
+        {
+          "input": {
+            "price": 1250,
+            "units": 3,
+            "extra": 2
+          },
+          "expect": 735
+        },
+        {
+          "input": {
+            "price": 42,
+            "units": 5,
+            "extra": 20
+          },
+          "expect": 168
+        },
+        {
+          "input": {
+            "price": 119,
+            "units": 4,
+            "extra": 6
+          },
+          "expect": 447
+        },
+        {
+          "input": {
+            "price": 10,
+            "units": 1,
+            "extra": 15
+          },
+          "expect": 8
+        }
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "name": "rule000",
+      "mode": "body",
+      "code": "return call net call gross price units min extra 15",
+      "start_ms": 1798282104449,
+      "submitted_ms": 1798282106986,
+      "checked_ms": 1798282107579,
+      "pass": true
+    },
+    {
+      "name": "rule001",
+      "mode": "edit",
+      "code": "int price int units int extra return call net call gross price if ge units 4 sub units 1 units extra",
+      "start_ms": 1798282107580,
+      "submitted_ms": 1798282110312,
+      "checked_ms": 1798282110869,
+      "pass": true
+    },
+    {
+      "name": "rule002",
+      "mode": "body",
+      "code": "return max 0 sub call gross price units mul extra units",
+      "start_ms": 1798282110870,
+      "submitted_ms": 1798282113353,
+      "checked_ms": 1798282113919,
+      "pass": true
+    },
+    {
+      "name": "rule003",
+      "mode": "edit",
+      "code": "int price int units int extra set g call gross price units return add call net g extra if lt g 500 40 0",
+      "start_ms": 1798282113919,
+      "submitted_ms": 1798282116808,
+      "checked_ms": 1798282117375,
+      "pass": true
+    },
+    {
+      "name": "rule004",
+      "mode": "body",
+      "code": "set g call gross price units return add g div mul g extra 100",
+      "start_ms": 1798282117375,
+      "submitted_ms": 1798282119527,
+      "checked_ms": 1798282120090,
+      "pass": true
+    },
+    {
+      "name": "rule005",
+      "mode": "edit",
+      "code": "int price int units int extra return call net min call gross price units mul 250 units extra",
+      "start_ms": 1798282120090,
+      "submitted_ms": 1798282122464,
+      "checked_ms": 1798282123030,
+      "pass": true
+    },
+    {
+      "name": "rule000",
+      "mode": "edit",
+      "code": "int price int units int extra return call net call gross price units min extra 15",
+      "start_ms": 1798282125107,
+      "submitted_ms": 1798282127349,
+      "checked_ms": 1798282128017,
+      "pass": true
+    },
+    {
+      "name": "rule001",
+      "mode": "body",
+      "code": "return call net call gross price if ge units 4 sub units 1 units extra",
+      "start_ms": 1798282128017,
+      "submitted_ms": 1798282130646,
+      "checked_ms": 1798282131236,
+      "pass": true
+    },
+    {
+      "name": "rule002",
+      "mode": "edit",
+      "code": "int price int units int extra return max 0 sub call gross price units mul extra units",
+      "start_ms": 1798282131236,
+      "submitted_ms": 1798282133813,
+      "checked_ms": 1798282134370,
+      "pass": true
+    },
+    {
+      "name": "rule003",
+      "mode": "body",
+      "code": "set g call gross price units return add call net g extra if lt g 500 40 0",
+      "start_ms": 1798282134370,
+      "submitted_ms": 1798282136843,
+      "checked_ms": 1798282137440,
+      "pass": true
+    },
+    {
+      "name": "rule004",
+      "mode": "edit",
+      "code": "int price int units int extra set g call gross price units return add g div mul g extra 100",
+      "start_ms": 1798282137441,
+      "submitted_ms": 1798282139901,
+      "checked_ms": 1798282140480,
+      "pass": true
+    },
+    {
+      "name": "rule005",
+      "mode": "body",
+      "code": "return call net min call gross price units mul 250 units extra",
+      "start_ms": 1798282140480,
+      "submitted_ms": 1798282142781,
+      "checked_ms": 1798282143346,
+      "pass": true
+    }
+  ]
+}

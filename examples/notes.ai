@@ -1,0 +1,4 @@
+str note
+exec "CREATE TABLE IF NOT EXISTS notes (message VARCHAR(200) NOT NULL)" []
+exec "INSERT INTO notes (message) VALUES (?)" note
+return query "SELECT message FROM notes ORDER BY message" []

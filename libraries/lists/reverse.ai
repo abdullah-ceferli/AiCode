@@ -1,0 +1,3 @@
+ints xs
+set last sub len xs 1
+return map range len xs i get xs sub last i

@@ -1,0 +1,20 @@
+{
+  "version": "0.1.0",
+  "dependencies": {
+    "records": {
+      "source": "std:records",
+      "version": "0.7.0",
+      "sha256": "2bb0b8a820cf372013a4fe059d2523487a61842e63cfc5fc46ceee560beb7297"
+    },
+    "stats": {
+      "source": "std:stats",
+      "version": "0.7.0",
+      "sha256": "8bc0aaa241fd5ad9248115dffc5d720326426d57de9e1bcab480e1ed0d17b3be"
+    },
+    "strings": {
+      "source": "std:strings",
+      "version": "0.7.0",
+      "sha256": "23ecc082347422483217268e70635f44fca56ff898f03037885aac547dd24c19"
+    }
+  }
+}

@@ -1,0 +1,3 @@
+float x float lo float hi
+assert le lo hi
+return min hi max lo x

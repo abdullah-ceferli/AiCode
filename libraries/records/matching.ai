@@ -1,0 +1,8 @@
+json rows str field str value
+new result array
+each row rows
+  if eq as str get row field value
+    push result row
+  end
+end
+return result

@@ -1,0 +1,9 @@
+[
+  {"input":{"price":250,"qty":3},"expect":750},
+  {"input":{"price":0,"qty":5},"expect":0},
+  {"input":{"price":10,"qty":0},"expect":0},
+  {"input":{"price":-1,"qty":0},"error":"assertion"},
+  {"input":{"price":250,"qty":-3},"error":"assertion"},
+  {"input":{"price":9223372036854775807,"qty":2},"error":"overflow"},
+  {"input":{"price":"40","qty":2},"error":"input_type"}
+]

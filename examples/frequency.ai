@@ -1,0 +1,6 @@
+strs words
+new counts dict:int
+each w words
+ put counts w add lookup counts w 0 1
+end
+return counts

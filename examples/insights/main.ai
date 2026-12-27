@@ -1,0 +1,9 @@
+json rows
+assert gt len rows 0
+set scores call records.numbers rows "score"
+set names call records.strings rows "city"
+new report object
+put report "cities" call strings.unique names
+put report "mean" call stats.mean scores
+put report "span" call stats.span scores
+return report

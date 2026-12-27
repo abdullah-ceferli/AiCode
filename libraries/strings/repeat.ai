@@ -1,0 +1,7 @@
+str value int n
+assert ge n 0
+set result ""
+range i n
+  set result cat result value
+end
+return result

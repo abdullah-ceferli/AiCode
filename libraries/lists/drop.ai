@@ -1,0 +1,4 @@
+ints xs int n
+assert ge n 0
+set start min n len xs
+return map range sub len xs start i get xs add start i

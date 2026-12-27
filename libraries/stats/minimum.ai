@@ -1,0 +1,7 @@
+floats xs
+assert gt len xs 0
+set result get xs 0
+each x xs
+  set result min result x
+end
+return result

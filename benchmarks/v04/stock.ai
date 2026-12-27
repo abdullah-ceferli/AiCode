@@ -1,0 +1,1 @@
+dict:int d strs sold set r d each k sold put r k sub lookup r k 0 1 end return r

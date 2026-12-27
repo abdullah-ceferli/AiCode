@@ -1,0 +1,9 @@
+# Count down one step at a time. Even calls odd in the other file.
+fn main int n
+  assert ge n 0
+  return call even n
+end
+
+fn even int n -> bool
+  return if eq n 0 true call odd sub n 1
+end

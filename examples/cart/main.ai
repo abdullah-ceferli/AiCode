@@ -1,0 +1,6 @@
+use models
+
+fn main Cents price int qty -> Cents
+  set item Item.new "tea" price
+  return item.total qty
+end

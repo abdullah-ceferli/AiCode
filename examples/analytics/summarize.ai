@@ -1,0 +1,8 @@
+json doc
+set xs map get doc "rows" row as float get row "score"
+new report object
+put report "name" get doc "name"
+put report "scores" xs
+put report "mean" call stats.mean xs
+put report "deviation" call stats.deviation xs
+return report

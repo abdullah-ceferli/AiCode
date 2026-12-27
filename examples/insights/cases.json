@@ -1,0 +1,51 @@
+[
+  {
+    "input": {
+      "rows": [
+        {
+          "city": "Tbilisi",
+          "score": 4
+        },
+        {
+          "city": "Paris",
+          "score": 10
+        },
+        {
+          "city": "Tbilisi",
+          "score": 7
+        }
+      ]
+    },
+    "expect": {
+      "cities": [
+        "Tbilisi",
+        "Paris"
+      ],
+      "mean": 7.0,
+      "span": 6.0
+    }
+  },
+  {
+    "input": {
+      "rows": [
+        {
+          "city": "東京",
+          "score": 1.5
+        }
+      ]
+    },
+    "expect": {
+      "cities": [
+        "東京"
+      ],
+      "mean": 1.5,
+      "span": 0.0
+    }
+  },
+  {
+    "input": {
+      "rows": []
+    },
+    "error": "assertion"
+  }
+]

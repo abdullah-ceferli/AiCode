@@ -1,0 +1,14 @@
+type Cents int
+class Item str label Cents price end
+
+impl Item
+  fn new str label Cents price
+    assert ge price 0
+    return make Item label price
+  end
+
+  fn total int qty -> Cents
+    assert ge qty 0
+    return mul self.price qty
+  end
+end

@@ -1,0 +1,43 @@
+# Rust builds and packaged releases
+target/
+*.exe
+*.pdb
+*.vsix
+/AICode-*.zip
+
+# Local AI runs, credentials and environment settings
+.aicode-team/
+.env
+.env.*
+!.env.example
+!.env.template
+*.key
+*.pfx
+*.p12
+
+# Local databases and SQLite sidecar files
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite*-journal
+*.sqlite*-shm
+*.sqlite*-wal
+
+# Python benchmarks and VS Code extension tooling
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+node_modules/
+
+# Local editor and OS files
+.idea/
+.vs/
+.vscode/settings.json
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini

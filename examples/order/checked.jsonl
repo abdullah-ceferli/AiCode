@@ -1,0 +1,4 @@
+{"test":true}
+{"patch":{"shipping":["lt due 5000","le due 4999"]}}
+{"run":"shipping","input":{"due":5000}}
+{"source":"shipping"}

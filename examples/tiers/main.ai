@@ -1,0 +1,7 @@
+int price
+new totals dict:int
+put totals "bronze" call bronze price
+put totals "silver" call silver price
+put totals "gold" call gold price
+put totals "platinum" call platinum price
+return totals

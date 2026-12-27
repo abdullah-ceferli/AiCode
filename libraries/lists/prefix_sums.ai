@@ -1,0 +1,8 @@
+ints xs
+new result ints
+set total 0
+each x xs
+  set total add total x
+  push result total
+end
+return result

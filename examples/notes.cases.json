@@ -1,0 +1,4 @@
+[
+  {"input":{"note":"Ada's notebook"},"expect":[{"message":"Ada's notebook"}]},
+  {"input":{"note":"hello"},"expect":[{"message":"hello"}]}
+]

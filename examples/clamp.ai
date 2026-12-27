@@ -1,0 +1,3 @@
+ints xs int low int high
+assert le low high
+return map xs x min high max low x

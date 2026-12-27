@@ -1,0 +1,13 @@
+{
+  "inputs": {"xs": "ints"},
+  "code": [
+    ["set", "s", 0],
+    ["each", "x", "xs"],
+    ["gt", "p", "x", 0],
+    ["if", "p"],
+    ["add", "s", "s", "x"],
+    ["end"],
+    ["end"],
+    ["return", "s"]
+  ]
+}

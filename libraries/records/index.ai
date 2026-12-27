@@ -1,0 +1,8 @@
+json rows str field
+new result object
+each row rows
+  set k as str get row field
+  assert not has result k
+  put result k row
+end
+return result

@@ -1,0 +1,11 @@
+ints xs
+new seen dict:bool
+new result ints
+each x xs
+  set k text x
+  if not has seen k
+    push result x
+    put seen k true
+  end
+end
+return result

@@ -1,0 +1,10 @@
+str url
+set response fetch url
+assert eq as int get response "status" 200
+set data parse as str get response "body"
+exec "CREATE TABLE IF NOT EXISTS readings (label VARCHAR(80), amount DOUBLE)" []
+new args array
+push args get data "label"
+push args get data "amount"
+exec "INSERT INTO readings (label,amount) VALUES (?,?)" args
+return query "SELECT label,amount FROM readings ORDER BY label,amount" []

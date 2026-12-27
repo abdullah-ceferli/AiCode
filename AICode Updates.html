@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>AICode · Release notes</title>
+<style>
+:root {
+  color-scheme:dark;
+  --page:#101113; --rail:#151619; --paper:#191b1f; --raised:#202227; --rule:#2c2e33;
+  --fg:#f4f4f5; --text:#c0c2c9; --sub:#999da8; --accent:#ff9860; --tint:#36261f;
+  --green:#7cdbab; --good:#172e25; --code:#121316; --head:74px; --width:266px;
+  --mono:"Cascadia Mono",Consolas,monospace;
+}
+:root.light {
+  color-scheme:light;
+  --page:#fff; --rail:#f6f7f9; --paper:#fafafa; --raised:#eceef1; --rule:#dedfe4;
+  --fg:#191b21; --text:#454954; --sub:#636878; --accent:#ae400c; --tint:#ffeadf;
+  --green:#146944; --good:#e0f5e9; --code:#f4f5f7;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--head) + 24px)}
+body{margin:0;background:var(--page);color:var(--fg);font:16px/1.55 "Segoe UI Variable Text","Segoe UI",Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+button,summary,a{touch-action:manipulation}
+button{color:inherit;font:inherit;background:none;border:none;cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4{line-height:1.22;letter-spacing:-.025em}
+strong{font-weight:600;color:var(--fg)}
+code,.mono{font: .93em var(--mono)}
+code{background:var(--raised);color:var(--fg);padding:.1em .34em;border-radius:5px;overflow-wrap:anywhere}
+.i{width:19px;height:19px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.iconset{position:absolute;width:0;height:0;overflow:hidden}
+.rail{width:var(--width);background:var(--rail);border-right:1px solid var(--rule);height:100vh;height:100dvh;position:fixed;inset:0 auto 0 0;z-index:4;display:flex;flex-direction:column;overflow:auto}
+.brand{display:flex;align-items:center;gap:11px;font-size:23px;font-weight:700;letter-spacing:-.9px;height:var(--head);min-height:var(--head);padding:0 27px}
+.brand svg{width:34px;height:34px}
+.brand b{font-weight:700}
+.nav-title{display:flex;align-items:center;justify-content:space-between;color:var(--sub);font-size:11px;font-weight:650;letter-spacing:1.6px;text-transform:uppercase;margin:30px 15px 12px}
+nav{padding:0 14px}
+nav a{display:flex;align-items:center;gap:13px;padding:6px 15px;margin:2px 0;border-radius:9px;color:var(--text);font-size:14px;line-height:1.35;position:relative}
+nav b{display:block;font:600 15px var(--mono);color:var(--fg)}
+nav small{display:block;font-size:13px;margin-top:3px;color:var(--sub)}
+nav a:hover,.btn:hover{background:var(--raised);color:var(--fg)}
+nav a[aria-current]{background:var(--tint);color:var(--accent)}
+nav a[aria-current] b,nav a[aria-current] small{color:var(--accent)}
+nav a[aria-current]::before{content:"";position:absolute;left:0;width:3px;height:26px;border-radius:2px;background:currentColor}
+nav a .i{color:var(--sub)}
+nav a[aria-current] .i{color:inherit}
+.latest{margin-left:auto;font-size:11px;font-weight:600;color:var(--accent);padding:2px 7px;border-radius:5px;border:1px solid color-mix(in srgb,var(--accent) 32%,transparent)}
+.rail-foot{margin-top:auto;padding:34px 28px 23px;color:var(--sub);font-size:13px}
+.rail-foot div{padding-top:18px;display:flex;gap:10px;align-items:center;border-top:1px solid var(--rule)}
+.frame{margin-left:var(--width)}
+header{position:sticky;top:0;z-index:2;background:var(--page);border-bottom:1px solid var(--rule)}
+.wrap{width:min(976px,calc(100% - clamp(48px,9vw,150px)));margin:auto}
+.bar{height:var(--head);display:flex;align-items:center;gap:14px}
+h1{font-size:21px;font-weight:650}
+.status{display:inline-flex;align-items:center;gap:7px;color:var(--text);font-size:12px;font-weight:500;border:1px solid var(--rule);border-radius:20px;padding:3px 10px;white-space:nowrap}
+.status:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green)}
+.tools{margin-left:auto;display:flex;gap:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 10px;color:var(--text);border-radius:7px;font-size:13px;font-weight:500}
+.square{width:36px;padding:0}
+.menu,.close,#shade,.light .sun,:root:not(.light) .moon{display:none}
+main{padding:32px 0 0}
+section:focus{outline:none}
+.hero{isolation:isolate;position:relative;overflow:hidden;color:white;border-radius:18px;background:linear-gradient(112deg,#222327 0%,#191a1e 57%,#201e20 100%);box-shadow:inset 0 0 0 1px #ffffff14;padding:clamp(25px,3vw,42px)}
+.hero-graphic{position:absolute;z-index:-1;right:-2%;top:50%;transform:translateY(-50%);width:45%;height:110%;pointer-events:none}
+.hero-copy{max-width:64%}
+.version{display:flex;align-items:center;gap:12px;color:#ff9b66;font:600 18px var(--mono)}
+.version span{height:1px;width:28px;background:#995435}
+.version small,.eyebrow{font:600 11px/1.3 "Segoe UI",Arial,sans-serif;letter-spacing:1.65px;text-transform:uppercase}
+.hero h2{font-size:clamp(32px,3.1vw,46px);line-height:1.08;letter-spacing:-.045em;margin:18px 0 14px;font-weight:650;text-wrap:balance}
+.hero p{font-size:16px;line-height:1.6;color:#c9cad0;max-width:470px;text-wrap:pretty}
+.facts{display:flex;align-items:center;gap:clamp(16px,3.7vw,60px);padding:24px 5px;border-bottom:1px solid var(--rule)}
+.fact{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text)}
+.fact .i{color:var(--sub)}
+.fact:first-child .i{color:var(--green)}
+.fact strong{font-size:16px;font-weight:650}
+.fact+.fact{border-left:1px solid var(--rule);padding-left:clamp(16px,3.7vw,60px)}
+h3{font-size:24px;font-weight:650}
+.whats-new{margin:35px 0 22px}
+.changes{display:grid;gap:22px}
+.change{display:flex;gap:17px}
+.tile{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;color:var(--accent);background:var(--tint)}
+.tile .i{width:21px;height:21px}
+.change h4{font-size:17px;font-weight:620;letter-spacing:-.012em;margin:0 0 5px}
+.change p,.release li,.bench p,.plan p{font-size:15px;color:var(--text);line-height:1.6}
+.change p{max-width:78ch}.change p a{color:var(--accent);text-underline-offset:3px}
+.change code{display:inline-block;max-width:100%;line-height:1.35}
+details{margin-top:24px;border-radius:11px;background:var(--paper);border:1px solid var(--rule)}
+summary{cursor:pointer;font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px;padding:14px 17px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary .arrow{margin-left:auto}
+details[open] .arrow{transform:rotate(90deg)}
+.sample{border-top:1px solid var(--rule);position:relative;padding:20px;background:var(--code);border-radius:0 0 11px 11px}
+.sample pre{margin:0;font:14px/1.7 var(--mono);color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+.sample pre b{color:var(--accent);font-weight:500}
+.sample p{font-size:14px;color:var(--sub);margin-top:14px}
+.copy{position:absolute;right:12px;top:12px;border:1px solid var(--rule);background:var(--paper);height:32px}
+.copy .i{width:15px}
+.bench,.release,.plan{padding-top:40px;border-top:1px solid var(--rule);margin-top:44px}
+.bench h3{display:flex;align-items:center;gap:12px}
+.bench h3 .i{color:var(--accent);width:24px;height:24px}
+.bench>p,.plan>p{margin-top:9px}
+.table{margin:22px 0 13px;overflow:auto;border:1px solid var(--rule);border-radius:12px}
+table{border-collapse:collapse;font-size:14px;width:100%;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:15px 18px}
+thead{background:var(--paper);color:var(--sub);font-size:13px}
+th{font-weight:600}
+td{border-top:1px solid var(--rule);color:var(--text)}
+td:first-child{color:var(--fg);font-weight:500}
+td:last-child{color:var(--green);font-weight:600}
+td:not(:first-child){white-space:nowrap}
+.bench .note{color:var(--sub);font-size:13px}
+.eyebrow{color:var(--accent);margin-bottom:12px;display:flex;align-items:center;gap:9px}
+.release h2,.plan h2{font-size:clamp(25px,2.2vw,32px);font-weight:650}
+.release .eyebrow{font:600 17px var(--mono);letter-spacing:0;text-transform:none}
+.release ul{list-style:none;display:grid;gap:12px;padding:0;margin:20px 0 0}
+.release li{position:relative;padding-left:23px}
+.release li::before{content:"";width:6px;height:6px;border-radius:50%;position:absolute;top:9px;left:3px;background:var(--accent)}
+.plan ol{list-style:none;padding:0;margin:20px 0 0}
+.plan li{display:grid;grid-template-columns:74px 1fr;align-items:baseline;gap:8px;padding:15px 0;border-top:1px solid var(--rule);color:var(--text);font-size:15px}
+.plan .mono{color:var(--accent);font-weight:600}
+footer{display:flex;align-items:center;justify-content:space-between;margin:35px auto 0;padding:23px 0 36px;border-top:1px solid var(--rule);font-size:13px;color:var(--sub)}
+footer a{display:inline-flex;align-items:center;gap:7px;color:var(--accent)}
+.up{transform:rotate(-90deg)}
+@media(min-width:901px) and (max-height:1120px){
+  nav a>span:first-of-type{display:flex;gap:11px;align-items:baseline}
+  nav a{padding-block:9px;gap:10px}
+  nav small{margin:0}nav b{font-size:14px}
+  .rail-foot{padding-top:20px}
+}
+@media(min-width:901px) and (max-height:800px){
+  nav a{padding-block:6px}.nav-title{margin-top:21px;margin-bottom:9px}.rail-foot{padding-top:20px}
+}
+@media(max-width:1140px){
+  :root{--width:234px}.wrap{width:calc(100% - 64px)}.facts{gap:18px}.fact+.fact{padding-left:18px}
+  nav{padding-inline:10px}nav a{padding-inline:12px;gap:10px}.hero-graphic{width:43%}.fact{gap:7px;font-size:13px}
+}
+@media(max-width:900px){
+  :root{--head:62px;--width:270px}.frame{margin:0}.wrap{width:calc(100% - 44px)}main{padding-top:22px}
+  .rail{display:none}.menu,.close{display:inline-flex}.menu{margin-left:-8px}.close{position:absolute;top:12px;right:12px}
+  .open .rail{display:flex}.open #shade{display:block;position:fixed;inset:0;background:#0009;z-index:3}.open{overflow:hidden}
+  .bar{gap:10px}.brand{padding-inline:22px}
+}
+@media(max-width:650px){
+  .wrap{width:calc(100% - 32px)}.bar{gap:6px}h1{font-size:18px}.tools{gap:2px}.print span{display:none}.status{font-size:11px;padding:2px 7px;margin-left:2px}
+  .hero{padding:24px 20px}.hero-copy{max-width:100%}.hero-graphic{width:128px;height:102px;top:42px;right:-10px}
+  .hero h2{font-size:30px;margin-top:29px}.hero p{font-size:14px}.version{gap:8px;font-size:16px}.version small{font-size:10px}
+  .facts{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:stretch;gap:0;padding:18px 0}.fact{display:block;text-align:center;font-size:12px;line-height:1.4}
+  .fact strong{display:block;font-size:18px}.fact+.fact{padding-left:0}.fact .i{display:none}
+  h3{font-size:21px}.change{gap:12px}.tile{width:33px;height:33px}.tile .i{width:18px;height:18px}
+  .change h4{font-size:16px}.change p,.release li,.bench p,.plan p,.plan li{font-size:14px}
+  th,td{font-size:12px;padding:11px 8px}.table{margin-top:14px}.sample{padding:14px}.copy{position:static;margin-bottom:12px}
+  .bench,.plan,.release{margin-top:32px;padding-top:28px}.plan li{grid-template-columns:52px 1fr}
+}
+@media(max-width:390px){.status{display:none}.hero-graphic{width:106px}.hero h2{font-size:27px}.fact{font-size:11px}}
+@media print{
+  #roadmap{min-height:0!important}
+  :root{--fg:#111;--text:#222;--sub:#444;--accent:#a1370b;--page:#fff;--rule:#ccc;--paper:#fff;--green:#174d34;--head:0px;color-scheme:light}
+  .rail,.menu,.tools,footer,details,.hero-graphic,#shade{display:none!important}
+  .frame{margin:0}.wrap{width:100%}header{position:static;padding-bottom:12px}.hero{padding:0;background:none;box-shadow:none}.hero-copy{max-width:100%}
+  .hero,.hero p,.version{color:#111}.release,.bench,.plan,.change{break-inside:avoid}.bench,.release,.plan{margin-top:22px;padding-top:20px}
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="iconset" aria-hidden="true"><defs>
+  <symbol id="icon-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+  <symbol id="icon-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0"/></symbol>
+  <symbol id="icon-link" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M6 9v6q0 3 3 3h6M9 6h6q3 0 3 3v6"/></symbol>
+  <symbol id="icon-tag" viewBox="0 0 24 24"><path d="M4 3h8l9 9a2 2 0 0 1 0 2.8L15 21a2 2 0 0 1-2.8 0L3 12V4a1 1 0 0 1 1-1Z"/><circle cx="8" cy="8" r="1.5"/></symbol>
+  <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M4 3v17h17M9 15v-4m5 4V5m5 10V8"/></symbol>
+  <symbol id="icon-road" viewBox="0 0 24 24"><path d="M6 4h10a3.5 3.5 0 0 1 0 7H8a4 4 0 0 0 0 8h9"/><circle cx="4" cy="4" r="2"/><circle cx="19" cy="19" r="2"/></symbol>
+  <symbol id="icon-term" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
+  <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></symbol>
+  <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20.9 13A9 9 0 1 1 11 3a7 7 0 0 0 9.9 10Z"/></symbol>
+  <symbol id="icon-print" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V9a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v8h-3M6 14h12v7H6zM17 11h1"/></symbol>
+  <symbol id="icon-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+  <symbol id="icon-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="icon-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10m-4-17 9 5"/></symbol>
+  <symbol id="icon-func" viewBox="0 0 24 24"><path d="M18 4c-1.5-2-6-1.5-6.5 2L9 18c-.5 3-4 4-6 2m4-10h9m-1 5 6 6m-6 0 6-6"/></symbol>
+  <symbol id="icon-folder" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Zm0 3h18"/></symbol>
+  <symbol id="icon-braces" viewBox="0 0 24 24"><path d="M9 3H7a2 2 0 0 0-2 2v4l-2 3 2 3v4a2 2 0 0 0 2 2h2M15 3h2a2 2 0 0 1 2 2v4l2 3-2 3v4a2 2 0 0 1-2 2h-2"/></symbol>
+  <symbol id="icon-books" viewBox="0 0 24 24"><path d="M4 4v16M8 4v16M12 7v13M16 4l5 15.5"/></symbol>
+  <symbol id="icon-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-8z"/></symbol>
+  <symbol id="icon-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></symbol>
+</defs></svg>
+<aside class="rail" id="sidebar" aria-label="Update navigation">
+  <a class="brand" href="#v1-4" aria-label="AICode latest release">
+    <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#ff8549"/><path d="m12 11-7 7 7 7M24 11l7 7-7 7M21 7l-6 22" fill="none" stroke="#25170f" stroke-width="3.2" stroke-linejoin="round"/></svg>
+    <b>AICode</b>
+  </a>
+  <button class="close btn square" aria-label="Close navigation"><svg aria-hidden="true" class="i "><use href="#icon-close"/></svg></button>
+  <nav aria-label="Releases and project information">
+    <div class="nav-title">Releases</div>
+    <a href="#v1-4" aria-current="location"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v1.4</b><small>Classes</small></span><span class="latest">Latest</span></a>
+    <a href="#v1-3"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v1.3</b><small>Types</small></span></a>
+    <a href="#v1-2"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v1.2</b><small>Native</small></span></a>
+    <a href="#v1-1"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v1.1</b><small>Functions</small></span></a>
+    <a href="#v1-0"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v1.0</b><small>Stable</small></span></a>
+    <a href="#v0-9"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v0.9</b><small>Runtime</small></span></a>
+    <a href="#v0-8"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v0.8</b><small>AI editing</small></span></a>
+    <a href="#v0-7"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v0.7</b><small>Packages</small></span></a>
+    <a href="#v0-6"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v0.6</b><small>Network &amp; SQL</small></span></a>
+    <a href="#v0-5"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v0.5</b><small>Files &amp; libraries</small></span></a>
+    <a href="#v0-4"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v0.4</b><small>Dictionaries & floats</small></span></a>
+    <a href="#v0-3"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v0.3</b><small>Native compiler</small></span></a>
+    <a href="#v0-2"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v0.2</b><small>Text & list tools</small></span></a>
+    <a href="#v0-1"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg><span><b>v0.1</b><small>Core language</small></span></a>
+    <div class="nav-title">Project</div>
+    <a href="#benchmarks"><svg aria-hidden="true" class="i "><use href="#icon-chart"/></svg>Benchmarks</a>
+    <a href="#roadmap"><svg aria-hidden="true" class="i "><use href="#icon-road"/></svg>Roadmap</a>
+  </nav>
+  <div class="rail-foot"><div><svg aria-hidden="true" class="i "><use href="#icon-term"/></svg>Rust &nbsp; / &nbsp; Windows x64</div></div>
+</aside>
+<div id="shade"></div>
+<div class="frame">
+<header>
+  <div class="wrap bar">
+    <button class="menu btn square" aria-expanded="false" aria-controls="sidebar" aria-label="Open navigation"><svg aria-hidden="true" class="i "><use href="#icon-menu"/></svg></button>
+    <h1>Release notes</h1><span class="status">Stable</span>
+    <div class="tools">
+      <button class="btn print" title="Print release notes" aria-label="Print release notes"><svg aria-hidden="true" class="i "><use href="#icon-print"/></svg><span>Print</span></button>
+      <button class="btn square theme" title="Switch to light mode" aria-label="Switch to light mode"><svg aria-hidden="true" class="i sun"><use href="#icon-sun"/></svg><svg aria-hidden="true" class="i moon"><use href="#icon-moon"/></svg></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section id="v1-4" aria-labelledby="head14">
+    <div class="hero">
+      <svg class="hero-graphic" aria-hidden="true" viewBox="0 0 410 310" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="grid" width="68" height="34" patternUnits="userSpaceOnUse"><path d="M0 0 68 34M0 34 68 0" fill="none" stroke="#ffcfb0" stroke-width=".7" opacity=".30"/></pattern>
+          <radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+          <mask id="mask"><ellipse cx="201" cy="163" rx="230" ry="187" fill="url(#fade)"/></mask>
+          <radialGradient id="light"><stop stop-color="#ff672b" stop-opacity=".35"/><stop offset="1" stop-color="#ff6027" stop-opacity="0"/></radialGradient>
+          <linearGradient id="orange" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#ffcf94"/><stop offset=".4" stop-color="#ffa165"/><stop offset="1" stop-color="#ff682c"/></linearGradient>
+          <linearGradient id="edge"><stop stop-color="#9b3717"/><stop offset=".46" stop-color="#f26323"/><stop offset=".5" stop-color="#ff8b43"/><stop offset=".54" stop-color="#bd4819"/><stop offset="1" stop-color="#772a13"/></linearGradient>
+          <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#76341c"/><stop offset=".68" stop-color="#43281f"/><stop offset="1" stop-color="#282025"/></linearGradient>
+          <path id="plate" d="M193 38Q205 32 217 38L317 88Q333 96 317 104L217 154Q205 160 193 154L93 104Q77 96 93 88Z"/>
+          <path id="rim" d="M85 96V110Q85 115 93 119L193 169Q205 175 217 169L317 119Q325 115 325 110V96L205 154Z"/>
+          <g id="layer" stroke="#e37a46" stroke-width="1.1"><use href="#rim" fill="#2e211d"/><use href="#plate" fill="url(#glass)"/>
+            <path d="M205 157v15M97 114l26 13m187-13-26 13" stroke="#f58952"/><path d="M272 133l-9 4.5m-5 2.5-4 2" stroke="#ffd2a9" stroke-width="2.5" stroke-linecap="round"/></g>
+        </defs>
+        <rect width="410" height="310" fill="url(#grid)" mask="url(#mask)"/>
+        <ellipse cx="206" cy="158" rx="177" ry="152" fill="url(#light)"/>
+        <g stroke="#ec824b" stroke-width="1.1" fill="none" opacity=".7"><path d="m46 170 66 33m187-12 67-33M58 83l61 31M267 95l74-37M121 260l51-26m81-5 60 30"/>
+          <path d="M85 60v163m240-152v150M205 15v31m0 201v44" stroke-dasharray="3 5"/></g>
+        <g fill="#ff9960"><circle cx="46" cy="170" r="3"/><circle cx="366" cy="158" r="3"/><circle cx="341" cy="58" r="3"/><circle cx="313" cy="259" r="3"/><circle cx="58" cy="83" r="2"/><circle cx="121" cy="260" r="2"/></g>
+        <use href="#layer" y="99"/><use href="#layer" y="50"/>
+        <use href="#rim" fill="url(#edge)" stroke="#ff834c" stroke-width="1.3"/>
+        <use href="#plate" fill="url(#orange)" stroke="#ffcf9b" stroke-width="1.6"/>
+        <use href="#plate" transform="translate(20.5 9.6) scale(.9)" fill="none" stroke="#ffdeac" opacity=".62"/>
+        <path transform="matrix(.86 .43 -.86 .43 205 96)" d="M-24-20-46 0-24 20M24-20 46 0 24 20M10-33-10 33" fill="none" stroke="#4d251b" stroke-width="10" stroke-linejoin="round"/>
+      </svg>
+      <div class="hero-copy">
+        <div class="version">v1.4<span></span><small>Latest release</small></div>
+        <h2 id="head14">Classes and methods</h2>
+        <p>Define a class once, give it a constructor and call its methods from other .ai files.</p>
+      </div>
+    </div>
+    <div class="facts">
+      <div class="fact"><svg aria-hidden="true" class="i "><use href="#icon-check"/></svg><span><strong>128</strong> tests passed</span></div>
+      <div class="fact"><svg aria-hidden="true" class="i "><use href="#icon-cube"/></svg><span><strong>2,191</strong> replies matched</span></div>
+      <div class="fact"><svg aria-hidden="true" class="i "><use href="#icon-func"/></svg><span><strong>1,007</strong> cart checks</span></div>
+    </div>
+    <h3 class="whats-new">What’s new</h3>
+    <div class="changes">
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-cube"/></svg></div><div><h4>Classes and constructors</h4><p>Declare <code>class Item int price end</code> and create an instance with <code>Item.new 250</code>. Add <code>fn new</code> inside <code>impl Item</code> to check or transform the arguments.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-func"/></svg></div><div><h4>Methods with a receiver</h4><p>A method reads the current item through <code>self</code>. Write <code>item.total 3</code> to call it. To change an item, return an updated value.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-link"/></svg></div><div><h4>Shared types across files</h4><p>Start <code>main.ai</code> with <code>use models</code> to share types and methods from <code>models.ai</code>. In VS Code, try the <code>class</code>, <code>impl</code> and <code>ctor</code> snippets.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-chart"/></svg></div><div><h4>Token and speed tests</h4><p>All 66 existing files kept the same packed text. The two-file cart used 76 tokens, compared with 77 for the v1.3 functions. See the <a href="#benchmarks">timings and test results</a>.</p></div></div>
+    </div>
+    <details>
+      <summary><svg aria-hidden="true" class="i "><use href="#icon-code"/></svg>Example · Calculate a cart total <svg aria-hidden="true" class="i arrow"><use href="#icon-arrow"/></svg></summary>
+      <div class="sample">
+        <button class="copy btn"><svg aria-hidden="true" class="i "><use href="#icon-copy"/></svg><span aria-live="polite">Copy</span></button>
+        <pre id="snippet"><b>class</b> Item int price <b>end</b>
+<b>impl</b> Item
+  <b>fn</b> new int price
+    <b>assert</b> ge price 0
+    <b>return make</b> Item price
+  <b>end</b>
+  <b>fn</b> total int qty -&gt; int
+    <b>return</b> mul self.price qty
+  <b>end</b>
+<b>end</b>
+
+<b>fn</b> main
+  <b>set</b> item Item.new 250
+  <b>return</b> item.total 3
+<b>end</b></pre>
+        <p>Save as <code>demo.ai</code> and run <code>.\aicode.exe run demo.ai</code> to get <strong>750</strong> cents. Try the two-file project with <code>.\aicode.exe test examples/cart</code> or run <code>.\aicode.exe guide classes</code> for a compact AI prompt.</p>
+      </div>
+    </details>
+  </section>
+  <section class="release" id="v1-3" aria-labelledby="head13">
+    <div class="eyebrow"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg>v1.3</div>
+    <h2 id="head13" style="margin-bottom:22px">Define your own types</h2>
+    <div class="changes">
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-cube"/></svg></div><div><h4>Structs with typed fields</h4><p>Declare <code>struct Point int x int y end</code>. Build a point with <code>make Point 3 4</code> and read its first coordinate with <code>Point.x p</code>.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-braces"/></svg></div><div><h4>Enums and aliases</h4><p>Use <code>enum State Ready Sent end</code> for allowed states. Write <code>State.Sent</code> in code. Give an existing type a name with <code>type Id int</code>.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-check"/></svg></div><div><h4>Checked inputs and results</h4><p>A struct travels as a JSON object. A typed function rejects missing fields, extra keys and invalid values. See the <a href="#benchmarks">native test results</a>.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-code"/></svg></div><div><h4>VS Code and AI tools</h4><p>The editor highlights declarations and field access. Try the <code>struct</code> snippet, or run <code>aicode guide types</code> for a short prompt with an example.</p></div></div>
+    </div>
+    <details>
+      <summary><svg aria-hidden="true" class="i "><use href="#icon-code"/></svg>Example · Create a parcel <svg aria-hidden="true" class="i arrow"><use href="#icon-arrow"/></svg></summary>
+      <div class="sample">
+        <button class="copy btn"><svg aria-hidden="true" class="i "><use href="#icon-copy"/></svg><span aria-live="polite">Copy</span></button>
+        <pre id="snippet13"><b>type</b> Id int
+<b>enum</b> State Ready Sent <b>end</b>
+<b>struct</b> Parcel Id id State state <b>end</b>
+
+<b>fn</b> main -&gt; Parcel
+  <b>return make</b> Parcel 7 State.Sent
+<b>end</b></pre>
+        <p>Save as <code>demo.ai</code> and run <code>.\aicode.exe run demo.ai</code>. The result is <code>{"id":7,"state":"Sent"}</code>. To try the longer example with validation, run <code>.\aicode.exe test examples/shipment.ai</code>.</p>
+      </div>
+    </details>
+  </section>
+  <section class="release" id="v1-2" aria-labelledby="head12">
+    <div class="eyebrow"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg>v1.2</div>
+    <h2 id="head12" style="margin-bottom:22px">Faster native loops</h2>
+    <div class="changes">
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-func"/></svg></div><div><h4>Less copying</h4><p>Eligible loops read integers directly from a list. The generated code checks each value as it goes.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-braces"/></svg></div><div><h4>Same source files</h4><p>Use <code>export</code> or <code>build</code> again to get the new code. The compiler selects the path automatically.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-check"/></svg></div><div><h4>Checked arithmetic</h4><p>Overflow, invalid input and tight step budgets use the original path to report the same error and location. Calls and I/O stay on that path.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-chart"/></svg></div><div><h4>Compared with Rust</h4><p>The three native examples ran in 6.84 to 13.34 microseconds per call. See the <a href="#benchmarks">measurement details</a> for each one.</p></div></div>
+    </div>
+    <details>
+      <summary><svg aria-hidden="true" class="i "><use href="#icon-code"/></svg>Example · Sum positive numbers <svg aria-hidden="true" class="i arrow"><use href="#icon-arrow"/></svg></summary>
+      <div class="sample">
+        <button class="copy btn"><svg aria-hidden="true" class="i "><use href="#icon-copy"/></svg><span aria-live="polite">Copy</span></button>
+        <pre id="snippet12">ints xs
+<b>return sum filter</b> xs x gt x 0</pre>
+        <p>Save as <code>demo.ai</code>. Run <code>.\aicode.exe export demo.ai demo-rust</code> and look for <code>fast_entry</code> in <code>demo-rust/src/generated.rs</code>. With <code>{"xs":[-2,3,4]}</code> the result is <strong>7</strong>.</p>
+      </div>
+    </details>
+  </section>
+  <section class="release" id="v1-1" aria-labelledby="head11">
+    <div class="eyebrow"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg>v1.1</div>
+    <h2 id="head11" style="margin-bottom:22px">Group your functions</h2>
+    <div class="changes">
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-func"/></svg></div><div><h4>Several functions in one file</h4><p>Wrap each function in <code>fn NAME</code> and <code>end</code>. Start with <code>fn main</code> and call helpers by name. Files with a single function keep working as before.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-link"/></svg></div><div><h4>Calls in both directions</h4><p>In <code>examples/parity</code>, <code>even</code> and <code>odd</code> call each other across two files. Each recursive function declares a return type like <code>-&gt; bool</code>. Calls stop at 32 active functions.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-braces"/></svg></div><div><h4>Read-only values</h4><p>Use <code>const RATE 15</code> before the first function to share a value across the file. Inside a function, a constant can also hold a calculation. The compiler rejects attempts to change it.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-code"/></svg></div><div><h4>New VS Code shortcuts</h4><p>Type <code>fn</code> or <code>const</code> and press Ctrl+Space for a snippet. The extension highlights the new syntax. Both example programs passed the <a href="#benchmarks">native checks</a>.</p></div></div>
+    </div>
+    <details>
+      <summary><svg aria-hidden="true" class="i "><use href="#icon-code"/></svg>Example · Calculate a factorial <svg aria-hidden="true" class="i arrow"><use href="#icon-arrow"/></svg></summary>
+      <div class="sample">
+        <button class="copy btn"><svg aria-hidden="true" class="i "><use href="#icon-copy"/></svg><span aria-live="polite">Copy</span></button>
+        <pre id="snippet11"><b>const</b> ONE 1
+
+<b>fn</b> main
+  <b>return call</b> factorial 6
+<b>end</b>
+
+<b>fn</b> factorial int n -&gt; int
+  <b>return if</b> le n ONE ONE mul n <b>call</b> factorial sub n ONE
+<b>end</b></pre>
+        <p>Save the code as <code>demo.ai</code> in the AICode folder and run <code>.\aicode.exe run demo.ai</code> in PowerShell. The result is <strong>720</strong>. To run the bundled tests, use <code>.\aicode.exe test examples/factorials.ai</code>.</p>
+      </div>
+    </details>
+  </section>
+  <section class="release" id="v1-0" aria-labelledby="head10">
+    <div class="eyebrow"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg>v1.0</div>
+    <h2 id="head10" style="margin-bottom:22px">Test every edit</h2>
+    <div class="changes">
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-check"/></svg></div><div><h4>Catch mistakes before accepting an edit</h4><p>Start <code>session DIR --test</code> to check every edit against <code>cases.json</code>. If one case fails, the session shows its number and discards the whole edit, even across several files.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-bolt"/></svg></div><div><h4>Spend fewer tokens on repeated checks</h4><p>Four tests across 40 edits took 680 request tokens, down from 4,520. Counting the suite text once brings the total to 759. <a href="#benchmarks">See the measurements</a>.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-braces"/></svg></div><div><h4>Inspect a program from another tool</h4><p>Run <code>aicode describe SOURCE</code> to get input types, the output type and possible file, network and SQL operations as JSON. Use <code>aicode info</code> for the protocol version and limits.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-term"/></svg></div><div><h4>Check the installation offline</h4><p>Run <code>.\aicode.exe selftest</code> for 27 built-in checks. New projects start with a passing test. Use <code>aicode test DIR</code> to find and run the project’s cases.</p></div></div>
+    </div>
+    <details>
+      <summary><svg aria-hidden="true" class="i "><use href="#icon-code"/></svg>Example · Try a checked edit <svg aria-hidden="true" class="i arrow"><use href="#icon-arrow"/></svg></summary>
+      <div class="sample">
+        <button class="copy btn"><svg aria-hidden="true" class="i "><use href="#icon-copy"/></svg><span aria-live="polite">Copy</span></button>
+        <pre id="snippet10">Get-Content examples/order/checked.jsonl |
+  .\aicode.exe <b>session</b> examples/order --test</pre>
+        <p>In PowerShell, run this from the AICode folder. The session checks the shipping rule, edits it in memory, runs all seven tests and prints the revised function. The source files stay unchanged.</p>
+      </div>
+    </details>
+  </section>
+  <section class="release" id="v0-9" aria-labelledby="head09">
+    <div class="eyebrow"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg>v0.9</div>
+    <h2 id="head09" style="margin-bottom:22px">Faster calculations</h2>
+    <div class="changes">
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-bolt"/></svg></div><div><h4>Quicker list calculations</h4><p>Summing 10,000 integers took 14.3 microseconds, down from 94.4. The interpreter also speeds up float sums, products, filtered sums of squares and integer dot products.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-check"/></svg></div><div><h4>Check access before you run</h4><p>Use <code>audit</code> to locate file, network and SQL operations in a program and its libraries. It includes both sides of a branch. Each operation comes with a count and a source location.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-folder"/></svg></div><div><h4>Read files without changing them</h4><p>Use <code>--fs-read DIR</code> to allow only <code>read</code>, <code>load</code> and <code>exists</code>. Try it with <code>examples/inspect.ai</code> and the sample data in <code>examples/analytics</code>.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-db"/></svg></div><div><h4>Query an existing database</h4><p>Use <code>--db-read FILE</code> for SQLite queries. A missing file stays missing, and writes are blocked. Both read-only options also work in newly compiled executables.</p></div></div>
+    </div>
+    <details>
+      <summary><svg aria-hidden="true" class="i "><use href="#icon-code"/></svg>Example · Inspect a program before running it <svg aria-hidden="true" class="i arrow"><use href="#icon-arrow"/></svg></summary>
+      <div class="sample">
+        <button class="copy btn"><svg aria-hidden="true" class="i "><use href="#icon-copy"/></svg><span aria-live="polite">Copy</span></button>
+        <pre id="snippet09">.\aicode.exe <b>audit</b> examples/sync.ai</pre>
+        <p>Run this in PowerShell from the AICode folder. The report finds one <code>fetch</code>, two <code>exec</code> instructions and one <code>query</code>. The command makes no network request and opens no database.</p>
+      </div>
+    </details>
+  </section>
+  <section class="release" id="v0-8" aria-labelledby="head08">
+    <div class="eyebrow"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg>v0.8</div>
+    <h2 id="head08" style="margin-bottom:22px">Faster AI edits</h2>
+    <div class="changes">
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-books"/></svg></div><div><h4>Smaller prompts for repeated code</h4><p>Use <code>brief</code> to read similar functions as one template and a list of differences. Four pricing rules took 59 tokens instead of 107. Four different functions saved just four tokens.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-code"/></svg></div><div><h4>Edit one part of a function</h4><p>In a session, <code>patch</code> replaces one exact sequence of words. If the same words appear twice, the compiler asks for a more specific match. Use <code>source</code> to read the accepted result.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-bolt"/></svg></div><div><h4>Faster checks on large projects</h4><p>The compiler keeps a list of each function’s callers. On a 993-function project, checking a prepared body edit took 0.58 ms, down from 1.09 ms. A failed check keeps the last working version.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-check"/></svg></div><div><h4>Automatic typo fixes</h4><p>Run <code>aicode fix FILE</code> to preview corrections for misspelled names, operations and missing block endings. Supply test cases and add <code>--write</code> to save a checked repair. Review the result for logic errors.</p></div></div>
+    </div>
+    <details>
+      <summary><svg aria-hidden="true" class="i "><use href="#icon-code"/></svg>Example · Preview two typo fixes <svg aria-hidden="true" class="i arrow"><use href="#icon-arrow"/></svg></summary>
+      <div class="sample">
+        <button class="copy btn"><svg aria-hidden="true" class="i "><use href="#icon-copy"/></svg><span aria-live="polite">Copy</span></button>
+        <pre id="snippet08">'int price retrun add prcie 5' | .\aicode.exe <b>fix</b> -</pre>
+        <p>Run this in PowerShell from the AICode folder. It returns <code>int price return add price 5</code> and shows the two changes. No file is modified.</p>
+      </div>
+    </details>
+  </section>
+  <section class="release" id="v0-7" aria-labelledby="head07">
+    <div class="eyebrow"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg>v0.7</div>
+    <h2 id="head07" style="margin-bottom:22px">Offline packages</h2>
+    <div class="changes">
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-cube"/></svg></div><div><h4>One setup per project</h4><p>Create a project with <code>aicode init demo</code> and add a package with <code>aicode add demo std:stats</code>. The compiler remembers your choice in <code>aicode.json</code> for runs, tests and native builds.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-books"/></svg></div><div><h4>31 standard library functions</h4><p>Use <code>stats.weighted_mean</code> to average scores, <code>lists.unique</code> to remove duplicates or <code>records.index</code> to look up JSON rows by key. Run <code>aicode std</code> to see every signature.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-check"/></svg></div><div><h4>Repeatable local builds</h4><p>Add a local library with <code>aicode add demo tools=../tools</code>. AICode saves a copy with a version and checksum. Changes to the original stay separate until you run <code>aicode update demo tools</code>.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-code"/></svg></div><div><h4>Library snippets in VS Code</h4><p>Type <code>std-</code> and press Ctrl+Space in an AICode file. Choose <code>std-stats-mean</code> to insert <code>call stats.mean xs</code>, then replace the selected argument.</p></div></div>
+    </div>
+    <details>
+      <summary><svg aria-hidden="true" class="i "><use href="#icon-code"/></svg>Example · Find the greatest common divisor <svg aria-hidden="true" class="i arrow"><use href="#icon-arrow"/></svg></summary>
+      <div class="sample">
+        <button class="copy btn"><svg aria-hidden="true" class="i "><use href="#icon-copy"/></svg><span aria-live="polite">Copy</span></button>
+        <pre id="snippet07"><b>return call</b> math.gcd 84 30</pre>
+        <p>Save the example as <code>demo.ai</code> next to the compiler. In PowerShell run <code>.\aicode.exe --lib math=std:math run demo.ai</code>. The result is <code>6</code>.</p>
+      </div>
+    </details>
+  </section>
+  <section class="release" id="v0-6" aria-labelledby="head06">
+    <div class="eyebrow"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg>v0.6</div>
+    <h2 id="head06" style="margin-bottom:22px">Networking &amp; SQL</h2>
+    <div class="changes">
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-web"/></svg></div><div><h4>HTTP &amp; HTTPS</h4><p>Read a URL with <code>fetch</code>, send JSON with <code>post</code> or customize a request with <code>http</code>. Each response includes the status, headers and body. Grant each origin with <code>--net</code>.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-link"/></svg></div><div><h4>TCP &amp; UDP clients</h4><p>Send UTF-8 messages and read replies. Grant each endpoint with a flag such as <code>--net tcp://127.0.0.1:9000</code>. Each run allows 16 network requests.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-db"/></svg></div><div><h4>SQLite &amp; MySQL</h4><p>Choose a SQLite file with <code>--db FILE</code> or a MySQL configuration with <code>--mysql ENV_NAME</code>. Use <code>exec</code> for writes and <code>query</code> for rows. Bind values to <code>?</code> placeholders to keep them separate from SQL.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-code"/></svg></div><div><h4>Colors and snippets in VS Code</h4><p>The AICode extension recognizes <code>.ai</code> files and highlights types, functions, strings and comments. Type <code>fetch</code> or <code>query</code> and press Ctrl+Space to try one of six snippets.</p></div></div>
+    </div>
+    <details>
+      <summary><svg aria-hidden="true" class="i "><use href="#icon-code"/></svg>Example · Try a SQL query <svg aria-hidden="true" class="i arrow"><use href="#icon-arrow"/></svg></summary>
+      <div class="sample">
+        <button class="copy btn"><svg aria-hidden="true" class="i "><use href="#icon-copy"/></svg><span aria-live="polite">Copy</span></button>
+        <pre id="snippet06"><b>return query</b> "SELECT ? AS answer" 42</pre>
+        <p>Save as <code>answer.ai</code> and run <code>.\aicode.exe --db :memory: run answer.ai</code> in PowerShell. The result is <code>[{"answer":42}]</code>. SQLite keeps this database in memory for one run.</p>
+      </div>
+    </details>
+  </section>
+  <section class="release" id="v0-5" aria-labelledby="head05">
+    <div class="eyebrow"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg>v0.5</div>
+    <h2 id="head05" style="margin-bottom:22px">Files, libraries &amp; faster edits</h2>
+    <div class="changes">
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-folder"/></svg></div><div><h4>Local file operations</h4><p>Read, write and append UTF-8 text, or load and save JSON. Enable access with <code>--fs DIR</code> and choose a dedicated directory. Files can be up to 1 MiB each.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-braces"/></svg></div><div><h4>Nested data structures</h4><p>Build objects and arrays up to 32 levels deep. Use <code>get</code> to read a field and <code>as</code> to check its type before using it.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-books"/></svg></div><div><h4>Reusable libraries</h4><p>Share functions across projects with <code>--lib</code>. The included <code>stats</code> library calculates the mean, variance and standard deviation.</p></div></div>
+      <div class="change"><div class="tile"><svg aria-hidden="true" class="i "><use href="#icon-bolt"/></svg></div><div><h4>Faster edits on large projects</h4><p>Use <code>focus</code> to read several functions without repeating shared signatures. A <code>session</code> rechecks only the edited functions and their callers. Failed checks keep the last working version. Save accepted edits separately to keep them on disk.</p></div></div>
+    </div>
+    <details>
+      <summary><svg aria-hidden="true" class="i "><use href="#icon-code"/></svg>Example · Summarize a JSON file <svg aria-hidden="true" class="i arrow"><use href="#icon-arrow"/></svg></summary>
+      <div class="sample">
+        <button class="copy btn"><svg aria-hidden="true" class="i "><use href="#icon-copy"/></svg><span aria-live="polite">Copy</span></button>
+        <pre id="snippet05"><b>set</b> doc <b>load</b> "samples.json"
+<b>set</b> xs <b>map get</b> doc "rows" row <b>as float get</b> row "score"
+<b>new</b> report object
+<b>put</b> report "mean" <b>call</b> stats.mean xs
+<b>save</b> "report.json" report
+<b>return</b> report</pre>
+        <p>Use <code>--lib stats=libraries/stats</code> and <code>--fs DIR</code> with the sample data. Scores of 2 and 6 produce <code>{"mean":4.0}</code>. This replaces <code>report.json</code> in the selected directory.</p>
+      </div>
+    </details>
+  </section>
+  <section class="bench" id="benchmarks" aria-labelledby="head-perf">
+    <h3 id="head-perf"><svg aria-hidden="true" class="i "><use href="#icon-chart"/></svg>v1.4 cart benchmark</h3>
+    <p>Each version built the same item, checked its price and quantity, and returned 750 cents. Times are median microseconds per call across 12 samples on this PC. Lower is faster.</p>
+    <div class="table"><table aria-label="Packed source tokens and median execution times for the cart">
+      <thead><tr><th scope="col">Cart</th><th scope="col">Tokens</th><th scope="col">VM (µs)</th><th scope="col">Native (µs)</th></tr></thead>
+      <tbody>
+        <tr><td>v1.3 functions</td><td>77</td><td>1.154</td><td>1.706</td></tr>
+        <tr><td>v1.4 functions</td><td>77</td><td>1.056</td><td>1.600</td></tr>
+        <tr><td>v1.4 class</td><td>76</td><td>1.061</td><td>1.613</td></tr>
+      </tbody>
+    </table></div>
+    <p>The interpreter was faster for this small example. Within v1.4, class and function times differed by less than 1% in each backend. These measurements exclude compilation, startup, parsing and AI generation time.</p>
+    <p>The 66 original files used 1,686 packed tokens on <code>o200k_base</code> and 1,685 on <code>cl100k_base</code> in both releases. The core guide stayed at 201 tokens. The optional class guide adds 105 tokens. See <code>benchmarks/v14</code> for samples and scripts.</p>
+    <p>All 128 tests passed. Interpreter and native results matched on 1,007 cart inputs, including 101 expected errors. All 2,191 compatibility checks against v1.3 passed.</p>
+    <h3><svg aria-hidden="true" class="i "><use href="#icon-chart"/></svg>v1.3 verification</h3>
+    <p>All 118 tests passed. The interpreter and the native shipment example matched on 1,007 inputs, including 405 expected errors. Both also passed local HTTPS tests with SQLite and MySQL.</p>
+    <p>Across 16 existing programs, all 2,191 responses matched both v1.1 and v1.2. The editor tests covered 66 source files and 43 snippets.</p>
+    <h3><svg aria-hidden="true" class="i "><use href="#icon-chart"/></svg>v1.2 native performance</h3>
+    <p>Median microseconds per call on this PC. Each list held 10,000 integers. The driver checked answers, warmed up each implementation and rotated their order across nine rounds. Lower is faster.</p>
+    <div class="table"><table aria-label="Median microseconds per call">
+      <thead><tr><th>Calculation</th><th>v1.1</th><th>v1.2</th><th>Rust</th></tr></thead>
+      <tbody><tr><td>Positive sum</td><td>39.78</td><td>6.84</td><td>9.41</td></tr>
+      <tr><td>Filtered squares</td><td>52.84</td><td>9.18</td><td>8.96</td></tr>
+      <tr><td>Dot product</td><td>174.02</td><td>13.34</td><td>12.40</td></tr></tbody>
+    </table></div>
+    <p>The native builds and handwritten Rust used pre-parsed JSON. Startup, parsing and AI generation time are excluded. Results vary by program and machine. See <code>benchmarks/v12</code> for the driver and samples.</p>
+    <h3><svg aria-hidden="true" class="i "><use href="#icon-chart"/></svg>v1.1 checks and timings</h3>
+    <p>The two new programs passed 98 checks. Each ran 49 inputs through the interpreter and the native executable. Python independently checked the values and expected errors. The v1.0 compatibility test matched all 2,191 replies, including 317 errors.</p>
+    <div class="table"><table aria-label="Median execution time per run in nanoseconds">
+      <thead><tr><th scope="col">Task</th><th scope="col">v1.0 (ns)</th><th scope="col">v1.1 (ns)</th></tr></thead>
+      <tbody>
+        <tr><td>Integer sum</td><td>14,326.5</td><td style="color:var(--accent)">14,522</td></tr>
+        <tr><td>Sum of positive integers</td><td>19,767</td><td style="color:var(--accent)">22,682</td></tr>
+        <tr><td>Filtered squares</td><td>25,361.5</td><td>22,176</td></tr>
+        <tr><td>Float sum</td><td>21,592.5</td><td style="color:var(--accent)">29,046</td></tr>
+        <tr><td>Boolean count</td><td>108,032.5</td><td>100,874</td></tr>
+        <tr><td>Integer dot product</td><td>56,218</td><td>42,585.5</td></tr>
+        <tr><td>Scalar arithmetic</td><td>77.5</td><td>77</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Median of ten paired measurements on Windows x64. Lower is better. Each list held 10,000 items. Float sums took 34.5% longer here and 17.6% longer in the first run of five pairs. Filtered squares, boolean counts and dot products took less time in both runs. The other results varied.</p>
+    <details>
+      <summary><svg aria-hidden="true" class="i "><use href="#icon-chart"/></svg>First run · Five pairs of measurements <svg aria-hidden="true" class="i arrow"><use href="#icon-arrow"/></svg></summary>
+      <div class="table"><table aria-label="First run in nanoseconds">
+        <thead><tr><th scope="col">Task</th><th scope="col">v1.0 (ns)</th><th scope="col">v1.1 (ns)</th></tr></thead>
+        <tbody>
+          <tr><td>Integer sum</td><td>16,625</td><td>9,861</td></tr>
+          <tr><td>Sum of positive integers</td><td>17,748</td><td>15,980</td></tr>
+          <tr><td>Filtered squares</td><td>23,845</td><td>15,298</td></tr>
+          <tr><td>Float sum</td><td>21,495</td><td style="color:var(--accent)">25,287</td></tr>
+          <tr><td>Boolean count</td><td>107,383</td><td>101,107</td></tr>
+          <tr><td>Integer dot product</td><td>50,047</td><td>44,017</td></tr>
+          <tr><td>Scalar arithmetic</td><td>79</td><td style="color:var(--accent)">82</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Each measurement averages repeated runs of a compiled program for at least 300 ms. The timer excludes startup, compilation, JSON parsing and printing.</p>
+    </details>
+    <h3 style="margin-top:36px"><svg aria-hidden="true" class="i "><use href="#icon-chart"/></svg>v1.0 benchmarks</h3>
+    <p>The benchmark replayed 40 edits on a 993-function project. Each edit ran the same four checks. In v1.0 the session loaded the tests once and checked each change in a single request.</p>
+    <div class="table"><table aria-label="AICode version 1.0 editing results">
+      <thead><tr><th scope="col">Four checks per edit</th><th scope="col">v0.9</th><th scope="col">v1.0</th></tr></thead>
+      <tbody>
+        <tr><td>Session requests</td><td>160</td><td>40</td></tr>
+        <tr><td>Request tokens</td><td>4,520</td><td>680</td></tr>
+        <tr><td>Request tokens including suite text once</td><td>4,520</td><td>759</td></tr>
+        <tr><td>Response tokens</td><td>2,120</td><td>640</td></tr>
+        <tr><td>Median time per edit</td><td>1.121 ms</td><td>0.975 ms</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Both o200k_base and cl100k_base gave the same token counts for these JSON messages. Each time is the median of 200 local measurements after startup. For one check per edit, the medians were 0.470 ms and 0.464 ms. These runs used prepared edits. No AI model was timed.</p>
+    <h3 style="margin-top:36px"><svg aria-hidden="true" class="i "><use href="#icon-chart"/></svg>v0.9 benchmarks</h3>
+    <p>Local Windows x64 interpreter times in nanoseconds per run. Each list held 10,000 items. The scalar case used one integer. Lower times are better.</p>
+    <div class="table"><table aria-label="AICode version 0.9 runtime results in nanoseconds">
+      <thead><tr><th scope="col">Task</th><th scope="col">v0.8</th><th scope="col">v0.9</th><th scope="col">Time saved</th></tr></thead>
+      <tbody>
+        <tr><td>Integer sum</td><td>94,409</td><td>14,317</td><td>84.8%</td></tr>
+        <tr><td>Sum of positive integers</td><td>140,792</td><td>21,918</td><td>84.4%</td></tr>
+        <tr><td>Filtered sum of squares</td><td>171,003</td><td>15,743</td><td>90.8%</td></tr>
+        <tr><td>Float sum</td><td>281,240</td><td>34,831</td><td>87.6%</td></tr>
+        <tr><td>Count of true values</td><td>236,202</td><td>114,746</td><td>51.4%</td></tr>
+        <tr><td>Integer dot product</td><td>245,964</td><td>40,788</td><td>83.4%</td></tr>
+        <tr><td>Scalar arithmetic</td><td>85</td><td>79</td><td>7.1%</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Median of five measurements per version. Each measurement averages at least 300 ms of repeated runs. The clock covers input checks and execution. Startup, compilation, JSON parsing and AI generation are outside the timed interval. Times can vary between runs.</p>
+    <h3 style="margin-top:36px"><svg aria-hidden="true" class="i "><use href="#icon-chart"/></svg>v0.8 benchmarks</h3>
+    <p>Windows x64 results from two synthetic pricing projects and the order example. Each timing is the median of 40 checked edits in an open session.</p>
+    <div class="table"><table aria-label="AICode version 0.8 benchmark results">
+      <thead><tr><th scope="col">Task</th><th scope="col">v0.7</th><th scope="col">v0.8</th></tr></thead>
+      <tbody>
+        <tr><td>Read 4 similar rules</td><td>107 tokens</td><td>59 tokens</td></tr>
+        <tr><td>Read 16 similar rules</td><td>383 tokens</td><td>131 tokens</td></tr>
+        <tr><td>Read 4 different functions</td><td>94 tokens</td><td>90 tokens</td></tr>
+        <tr><td>Send 40 edits with tests</td><td>1,760 tokens</td><td>1,440 tokens</td></tr>
+        <tr><td>Check a body in 333 functions</td><td>0.460 ms</td><td>0.278 ms</td></tr>
+        <tr><td>Check a body in 993 functions</td><td>1.089 ms</td><td>0.584 ms</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Token counts use o200k_base. Context compares <code>focus</code> with <code>brief</code>. Edit requests compare complete bodies with one-word patches. Both timing columns use identical bodies. Patches took 0.256 ms and 0.615 ms respectively. Local checks exclude model generation time.</p>
+    <h3 style="margin-top:36px"><svg aria-hidden="true" class="i "><use href="#icon-chart"/></svg>v0.5 benchmarks</h3>
+    <p>Measured on a generated Windows project with 333 functions.</p>
+    <div class="table"><table aria-label="AICode version 0.5 benchmark results">
+      <thead><tr><th scope="col">Task</th><th scope="col">Baseline</th><th scope="col">With v0.5 tools</th></tr></thead>
+      <tbody>
+        <tr><td>Read four functions</td><td>179 tokens</td><td>107 tokens</td></tr>
+        <tr><td>Write six edits</td><td>125 tokens</td><td>89 tokens</td></tr>
+        <tr><td>Check a prepared edit</td><td>33.29 ms</td><td>0.75 ms</td></tr>
+        <tr><td>Write and check six edits</td><td>18.77 s</td><td>18.05 s</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">One <code>focus</code> request replaced four separate contexts. Body edits reused the existing inputs. Check time is the median of 20 edits in a fresh process versus a running session. The writing trial involved one AI session and six tasks, so the timing difference may vary. All 48 comparisons passed.</p>
+  </section>
+  <section class="release" id="v0-4" aria-labelledby="head04">
+    <div class="eyebrow"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg>v0.4</div>
+    <h2 id="head04">Dictionaries & floating-point numbers</h2>
+    <ul>
+      <li><strong>Dictionaries.</strong> Store values under string keys. Use typed dictionaries for a single value type or a mixed dictionary for different scalars.</li>
+      <li><strong>Numeric operations.</strong> Calculate with finite 64-bit floats. Use <code>round</code>, <code>floor</code>, <code>ceil</code>, <code>trunc</code>, <code>abs</code> and <code>sqrt</code>.</li>
+      <li><strong>More list types.</strong> Map, filter and combine lists of floats, booleans and strings. Empty lists keep their element type.</li>
+    </ul>
+  </section>
+  <section class="release" id="v0-3" aria-labelledby="head03">
+    <div class="eyebrow"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg>v0.3</div>
+    <h2 id="head03">Native compilation through Rust</h2>
+    <ul>
+      <li><strong>Standalone executables.</strong> Turn a checked AICode project into a Windows executable with <code>build</code>. The finished program runs without Rust installed.</li>
+      <li><strong>Rust export.</strong> Use <code>export</code> to inspect or build the generated Cargo project. Generated programs preserve arithmetic checks and source locations.</li>
+      <li><strong>Optional coordination.</strong> A separate tool can divide independent tasks between models. The language itself runs offline.</li>
+    </ul>
+  </section>
+  <section class="release" id="v0-2" aria-labelledby="head02">
+    <div class="eyebrow"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg>v0.2</div>
+    <h2 id="head02">Text processing & list queries</h2>
+    <ul>
+      <li><strong>Unicode strings.</strong> Join, trim and compare text, change letter case and check for substrings.</li>
+      <li><strong>Control flow.</strong> Use conditional expressions, stop a loop with <code>break</code> or query lists with <code>count</code>, <code>any</code> and <code>all</code>.</li>
+      <li><strong>Smaller prompts.</strong> Request one function’s packed code and the signatures it calls with <code>context</code>. Tests can also check expected errors.</li>
+    </ul>
+  </section>
+  <section class="release" id="v0-1" aria-labelledby="head01">
+    <div class="eyebrow"><svg aria-hidden="true" class="i "><use href="#icon-tag"/></svg>v0.1</div>
+    <h2 id="head01">The first AICode release</h2>
+    <ul>
+      <li><strong>Core language.</strong> Write compact prefix expressions or JSON instructions. The Rust interpreter supports integers, booleans, integer lists, loops and branches.</li>
+      <li><strong>Multi-file projects.</strong> Keep one function per <code>.ai</code> file and call other functions by name. Use <code>api</code> to see their signatures.</li>
+      <li><strong>Local checks.</strong> Validate programs before running them, compare outputs with test cases and reuse a compiled program for batches of inputs.</li>
+    </ul>
+  </section>
+  <section class="plan" id="roadmap" aria-labelledby="head-plan">
+    <div class="eyebrow"><svg aria-hidden="true" class="i "><use href="#icon-road"/></svg>Planned</div>
+    <h2 id="head-plan">Roadmap</h2>
+    <p>Proposed milestones after v1.4. The scope and order may change.</p>
+    <ol>
+      <li><span class="mono">Next</span>Explore traits, generics and access control</li>
+      <li><span class="mono">Later</span>Compare token use, coding time and accuracy across AI models</li>
+    </ol>
+  </section>
+  <footer><span>AICode · v1.4.0</span><a href="#v1-4">Back to latest <svg aria-hidden="true" class="i up"><use href="#icon-arrow"/></svg></a></footer>
+</main>
+</div>
+<script>
+(() => {
+  const $ = selector => document.querySelector(selector);
+  const nav = [...document.querySelectorAll('nav a')];
+  const sections = [...document.querySelectorAll('main > section')];
+  const links = new Map(nav.map(a => [a.hash.slice(1),a]));
+  const mobile = matchMedia('(max-width:900px)');
+  const toggle = $('.menu');
+  const root = document.documentElement;
+  function drawer(open) {
+    document.body.classList.toggle('open',open);
+    toggle.setAttribute('aria-expanded',String(open));
+    $('.frame').inert = open;
+    if(open) $('nav [aria-current]').focus();
+  }
+  function closeMenu() {drawer(false);toggle.focus({preventScroll:true})}
+  toggle.onclick = () => drawer(true);
+  $('.close').onclick = $('#shade').onclick = closeMenu;
+  mobile.addEventListener('change',() => drawer(false));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.body.classList.contains('open')) closeMenu();
+  });
+  function active() {
+    let current = sections[0];
+    const edge = $('header').offsetHeight + 65;
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top <= edge) current = section;
+    }
+    if (scrollY + innerHeight >= root.scrollHeight - 2) current = sections.at(-1);
+    const selected = links.get(current.id);
+    for(const link of nav) {
+      if(link===selected) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  function layout() {
+    $('#roadmap').style.minHeight = Math.max(0,innerHeight - $('header').offsetHeight - $('footer').offsetHeight - 60) + 'px';
+    active();
+  }
+  for (const a of document.querySelectorAll('a[href^="#"]')) {
+    a.addEventListener('click', () => {
+      drawer(false);
+      const target = document.getElementById(a.hash.slice(1));
+      target.tabIndex = -1;
+      target.focus({preventScroll:true});
+      requestAnimationFrame(active);
+    });
+  }
+  window.addEventListener('scroll',active,{passive:true});
+  window.addEventListener('resize',layout);
+  window.addEventListener('hashchange',active);
+  window.addEventListener('pageshow',layout);
+  layout();
+  $('.print').onclick = () => window.print();
+  function theme(light) {
+    root.classList.toggle('light',light);
+    const label = light ? 'Switch to dark mode' : 'Switch to light mode';
+    $('.theme').title=label;
+    $('.theme').setAttribute('aria-label',label);
+  }
+  try {theme(localStorage.getItem('aicode-notes-theme')==='light')} catch {}
+  $('.theme').onclick = () => {
+    const light = !root.classList.contains('light');
+    theme(light);
+    try {localStorage.setItem('aicode-notes-theme',light?'light':'dark')}catch {}
+  };
+  for (const button of document.querySelectorAll('.copy')) button.onclick = async () => {
+    const snippet = button.closest('.sample').querySelector('pre');
+    const label = button.querySelector('span');
+    try {await navigator.clipboard.writeText(snippet.innerText);label.textContent='Copied'}
+    catch {
+      const range=document.createRange();
+      range.selectNodeContents(snippet);
+      const selection=window.getSelection();
+      selection.removeAllRanges();selection.addRange(range);
+      label.textContent='Press Ctrl+C';
+    }
+    setTimeout(() => {label.textContent='Copy'},2400);
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+int n -> bool
+return if eq n 0 false call even sub n 1

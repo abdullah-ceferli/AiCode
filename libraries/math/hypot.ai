@@ -1,0 +1,5 @@
+float x float y
+set hi max abs x abs y
+set lo min abs x abs y
+set ratio if eq hi 0.0 0.0 div lo hi
+return mul hi sqrt add 1.0 mul ratio ratio

@@ -1,0 +1,4 @@
+ints prices int percent
+set base call subtotal prices
+set due call discount base percent
+return add due call shipping due

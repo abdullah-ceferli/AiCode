@@ -1,0 +1,1 @@
+floats xs return if eq len xs 0 0.0 div sum map xs x mul x x len xs

@@ -1,0 +1,13 @@
+int a int b
+set x abs a
+set y abs b
+# For two 63-bit nonnegative integers Euclid's algorithm needs fewer than 96 steps.
+range i 96
+  if eq y 0
+    break
+  end
+  set r mod x y
+  set x y
+  set y r
+end
+return x

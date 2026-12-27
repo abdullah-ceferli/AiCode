@@ -1,0 +1,12 @@
+type Id int
+enum State Ready Sent end
+struct Parcel Id id State state int weight end
+
+fn main Parcel parcel -> Parcel
+  assert gt Parcel.weight parcel 0
+  return call ship parcel
+end
+
+fn ship Parcel p -> Parcel
+  return make Parcel Parcel.id p State.Sent Parcel.weight p
+end

@@ -1,0 +1,16 @@
+ints xs int width
+assert gt width 0
+list result
+if le width len xs
+  set total 0
+  range i len xs
+    if ge i width
+      set total sub total get xs sub i width
+    end
+    set total add total get xs i
+    if ge add i 1 width
+      push result total
+    end
+  end
+end
+return result

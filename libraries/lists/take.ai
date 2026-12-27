@@ -1,0 +1,3 @@
+ints xs int n
+assert ge n 0
+return map range min n len xs i get xs i

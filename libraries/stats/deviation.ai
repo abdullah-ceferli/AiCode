@@ -1,0 +1,2 @@
+floats xs
+return sqrt call variance xs

@@ -1,0 +1,7 @@
+strs xs str sep
+set result ""
+range i len xs
+  set piece get xs i
+  set result cat result if eq i 0 piece cat sep piece
+end
+return result

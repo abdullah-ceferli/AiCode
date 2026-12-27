@@ -1,0 +1,2 @@
+floats xs floats ys
+return sum zip xs ys x y mul x y

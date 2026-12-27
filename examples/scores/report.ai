@@ -1,0 +1,3 @@
+ints scores int pass
+set n len scores
+return if eq n 0 "no scores" call summary count scores x ge x pass n

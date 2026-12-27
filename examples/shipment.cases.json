@@ -1,0 +1,9 @@
+[
+  {"input":{"parcel":{"id":7,"state":"Ready","weight":4}},"expect":{"id":7,"state":"Sent","weight":4}},
+  {"input":{"parcel":{"id":12,"state":"Sent","weight":1}},"expect":{"id":12,"state":"Sent","weight":1}},
+  {"input":{"parcel":{"id":7,"state":"Lost","weight":2}},"error":"variant"},
+  {"input":{"parcel":{"id":7,"state":"Ready"}},"error":"field"},
+  {"input":{"parcel":{"id":"7","state":"Ready","weight":2}},"error":"input_type"},
+  {"input":{"parcel":{"id":7,"state":"Ready","weight":2,"extra":0}},"error":"field"},
+  {"input":{"parcel":{"id":7,"state":"Ready","weight":0}},"error":"assertion"}
+]

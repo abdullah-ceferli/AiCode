@@ -1,0 +1,12 @@
+[
+  {"input":{"xs":[4,-1,3,0,6],"width":3},"expect":[6,2,9]},
+  {"input":{"xs":[-4,3,0,-1],"width":2},"expect":[-1,3,-1]},
+  {"input":{"xs":[1,2,3,4],"width":4},"expect":[10]},
+  {"input":{"xs":[3,2],"width":3},"expect":[]},
+  {"input":{"xs":[],"width":1},"expect":[]},
+  {"input":{"xs":[9223372036854775807,1],"width":1},"expect":[9223372036854775807,1]},
+  {"input":{"xs":[9223372036854775807,1],"width":2},"error":"overflow"},
+  {"input":{"xs":[9223372036854775807,1],"width":3},"expect":[]},
+  {"input":{"xs":[],"width":0},"error":"assertion"},
+  {"input":{"xs":[1,2,3],"width":-1},"error":"assertion"}
+]

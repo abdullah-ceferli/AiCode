@@ -1,0 +1,5 @@
+{"brief":["bronze","silver","gold","platinum"]}
+{"patch":{"silver":["90","88"]},"run":"silver","input":{"price":2000},"expect":1760}
+{"fix":{"gold":"int price assert ge price 0 retrun div mul prcie 84 100"},"run":"gold","input":{"price":2000},"expect":1680}
+{"run":"main","input":{"price":2000},"expect":{"bronze":1900,"silver":1760,"gold":1680,"platinum":1600}}
+{"source":"gold"}

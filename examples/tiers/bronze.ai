@@ -1,0 +1,3 @@
+int price
+assert ge price 0
+return div mul price 95 100

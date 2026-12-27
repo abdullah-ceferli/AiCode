@@ -1,0 +1,6 @@
+strs xs
+new counts dict:int
+each s xs
+  put counts s add lookup counts s 0 1
+end
+return counts

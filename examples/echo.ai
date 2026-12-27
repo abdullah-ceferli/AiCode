@@ -1,0 +1,2 @@
+str endpoint str message bool datagram
+return if datagram udp endpoint message tcp endpoint message

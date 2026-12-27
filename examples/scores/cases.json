@@ -1,0 +1,8 @@
+[
+  {"input":{"name":" Mia  ","scores":[73,91,42],"pass":70},"expect":"MIA: 2/3 passed"},
+  {"input":{"name":"   ","scores":[],"pass":60},"expect":"Guest: no scores"},
+  {"input":{"name":"Zoë","scores":[80,90],"pass":80},"expect":"ZOË: 2/2 passed"},
+  {"input":{"name":"A #1","scores":[0],"pass":1},"expect":"A #1: 0/1 passed"},
+  {"input":{"name":"Bob","scores":[101],"pass":90},"error":"assertion"},
+  {"input":{"name":"Bob","scores":[],"pass":-1},"error":"assertion"}
+]

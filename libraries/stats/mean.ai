@@ -1,0 +1,2 @@
+floats xs
+return if eq len xs 0 0.0 div sum xs len xs

@@ -1,0 +1,5 @@
+[
+  {"input":{"doc":{"rows":[{"name":"Ada"},{"name":"Jay"}]}},"expect":["Ada","Jay"]},
+  {"input":{"doc":{"rows":[]}},"expect":[]},
+  {"input":{"doc":{"rows":[{"name":false}]}},"error":"input_type"}
+]

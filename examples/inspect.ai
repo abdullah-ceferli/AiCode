@@ -1,0 +1,3 @@
+set doc load "samples.json"
+set scores map get doc "rows" row as float get row "score"
+return sum scores

@@ -1,0 +1,5 @@
+floats xs floats weights
+assert all weights w ge w 0.0
+set total sum weights
+assert gt total 0.0
+return div call dot xs weights total

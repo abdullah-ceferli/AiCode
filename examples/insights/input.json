@@ -1,0 +1,16 @@
+{
+  "rows": [
+    {
+      "city": "Tbilisi",
+      "score": 4
+    },
+    {
+      "city": "Paris",
+      "score": 10
+    },
+    {
+      "city": "Tbilisi",
+      "score": 7
+    }
+  ]
+}

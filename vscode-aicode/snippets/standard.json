@@ -1,0 +1,219 @@
+{
+  "Call lists.drop": {
+    "prefix": "std-lists-drop",
+    "body": [
+      "call lists.drop ${1:xs} ${2:n}"
+    ],
+    "description": "lists.drop ints xs int n -> ints. Requires std:lists with the default alias."
+  },
+  "Call lists.frequencies": {
+    "prefix": "std-lists-frequencies",
+    "body": [
+      "call lists.frequencies ${1:xs}"
+    ],
+    "description": "lists.frequencies ints xs -> dict:int. Requires std:lists with the default alias."
+  },
+  "Call lists.index_of": {
+    "prefix": "std-lists-index_of",
+    "body": [
+      "call lists.index_of ${1:xs} ${2:needle}"
+    ],
+    "description": "lists.index_of ints xs int needle -> int. Requires std:lists with the default alias."
+  },
+  "Call lists.prefix_sums": {
+    "prefix": "std-lists-prefix_sums",
+    "body": [
+      "call lists.prefix_sums ${1:xs}"
+    ],
+    "description": "lists.prefix_sums ints xs -> ints. Requires std:lists with the default alias."
+  },
+  "Call lists.reverse": {
+    "prefix": "std-lists-reverse",
+    "body": [
+      "call lists.reverse ${1:xs}"
+    ],
+    "description": "lists.reverse ints xs -> ints. Requires std:lists with the default alias."
+  },
+  "Call lists.take": {
+    "prefix": "std-lists-take",
+    "body": [
+      "call lists.take ${1:xs} ${2:n}"
+    ],
+    "description": "lists.take ints xs int n -> ints. Requires std:lists with the default alias."
+  },
+  "Call lists.unique": {
+    "prefix": "std-lists-unique",
+    "body": [
+      "call lists.unique ${1:xs}"
+    ],
+    "description": "lists.unique ints xs -> ints. Requires std:lists with the default alias."
+  },
+  "Call math.clamp": {
+    "prefix": "std-math-clamp",
+    "body": [
+      "call math.clamp ${1:x} ${2:lo} ${3:hi}"
+    ],
+    "description": "math.clamp float x float lo float hi -> float. Requires std:math with the default alias."
+  },
+  "Call math.clamp_int": {
+    "prefix": "std-math-clamp_int",
+    "body": [
+      "call math.clamp_int ${1:x} ${2:lo} ${3:hi}"
+    ],
+    "description": "math.clamp_int int x int lo int hi -> int. Requires std:math with the default alias."
+  },
+  "Call math.gcd": {
+    "prefix": "std-math-gcd",
+    "body": [
+      "call math.gcd ${1:a} ${2:b}"
+    ],
+    "description": "math.gcd int a int b -> int. Requires std:math with the default alias."
+  },
+  "Call math.hypot": {
+    "prefix": "std-math-hypot",
+    "body": [
+      "call math.hypot ${1:x} ${2:y}"
+    ],
+    "description": "math.hypot float x float y -> float. Requires std:math with the default alias."
+  },
+  "Call math.lerp": {
+    "prefix": "std-math-lerp",
+    "body": [
+      "call math.lerp ${1:a} ${2:b} ${3:t}"
+    ],
+    "description": "math.lerp float a float b float t -> float. Requires std:math with the default alias."
+  },
+  "Call records.index": {
+    "prefix": "std-records-index",
+    "body": [
+      "call records.index ${1:rows} ${2:field}"
+    ],
+    "description": "records.index json rows str field -> json. Requires std:records with the default alias."
+  },
+  "Call records.matching": {
+    "prefix": "std-records-matching",
+    "body": [
+      "call records.matching ${1:rows} ${2:field} ${3:value}"
+    ],
+    "description": "records.matching json rows str field str value -> json. Requires std:records with the default alias."
+  },
+  "Call records.numbers": {
+    "prefix": "std-records-numbers",
+    "body": [
+      "call records.numbers ${1:rows} ${2:field}"
+    ],
+    "description": "records.numbers json rows str field -> floats. Requires std:records with the default alias."
+  },
+  "Call records.strings": {
+    "prefix": "std-records-strings",
+    "body": [
+      "call records.strings ${1:rows} ${2:field}"
+    ],
+    "description": "records.strings json rows str field -> strs. Requires std:records with the default alias."
+  },
+  "Call stats.center": {
+    "prefix": "std-stats-center",
+    "body": [
+      "call stats.center ${1:xs}"
+    ],
+    "description": "stats.center floats xs -> floats. Requires std:stats with the default alias."
+  },
+  "Call stats.deviation": {
+    "prefix": "std-stats-deviation",
+    "body": [
+      "call stats.deviation ${1:xs}"
+    ],
+    "description": "stats.deviation floats xs -> float. Requires std:stats with the default alias."
+  },
+  "Call stats.dot": {
+    "prefix": "std-stats-dot",
+    "body": [
+      "call stats.dot ${1:xs} ${2:ys}"
+    ],
+    "description": "stats.dot floats xs floats ys -> float. Requires std:stats with the default alias."
+  },
+  "Call stats.maximum": {
+    "prefix": "std-stats-maximum",
+    "body": [
+      "call stats.maximum ${1:xs}"
+    ],
+    "description": "stats.maximum floats xs -> float. Requires std:stats with the default alias."
+  },
+  "Call stats.mean": {
+    "prefix": "std-stats-mean",
+    "body": [
+      "call stats.mean ${1:xs}"
+    ],
+    "description": "stats.mean floats xs -> float. Requires std:stats with the default alias."
+  },
+  "Call stats.minimum": {
+    "prefix": "std-stats-minimum",
+    "body": [
+      "call stats.minimum ${1:xs}"
+    ],
+    "description": "stats.minimum floats xs -> float. Requires std:stats with the default alias."
+  },
+  "Call stats.span": {
+    "prefix": "std-stats-span",
+    "body": [
+      "call stats.span ${1:xs}"
+    ],
+    "description": "stats.span floats xs -> float. Requires std:stats with the default alias."
+  },
+  "Call stats.variance": {
+    "prefix": "std-stats-variance",
+    "body": [
+      "call stats.variance ${1:xs}"
+    ],
+    "description": "stats.variance floats xs -> float. Requires std:stats with the default alias."
+  },
+  "Call stats.weighted_mean": {
+    "prefix": "std-stats-weighted_mean",
+    "body": [
+      "call stats.weighted_mean ${1:xs} ${2:weights}"
+    ],
+    "description": "stats.weighted_mean floats xs floats weights -> float. Requires std:stats with the default alias."
+  },
+  "Call strings.frequencies": {
+    "prefix": "std-strings-frequencies",
+    "body": [
+      "call strings.frequencies ${1:xs}"
+    ],
+    "description": "strings.frequencies strs xs -> dict:int. Requires std:strings with the default alias."
+  },
+  "Call strings.is_blank": {
+    "prefix": "std-strings-is_blank",
+    "body": [
+      "call strings.is_blank ${1:value}"
+    ],
+    "description": "strings.is_blank str value -> bool. Requires std:strings with the default alias."
+  },
+  "Call strings.join": {
+    "prefix": "std-strings-join",
+    "body": [
+      "call strings.join ${1:xs} ${2:sep}"
+    ],
+    "description": "strings.join strs xs str sep -> str. Requires std:strings with the default alias."
+  },
+  "Call strings.nonblank": {
+    "prefix": "std-strings-nonblank",
+    "body": [
+      "call strings.nonblank ${1:xs}"
+    ],
+    "description": "strings.nonblank strs xs -> strs. Requires std:strings with the default alias."
+  },
+  "Call strings.repeat": {
+    "prefix": "std-strings-repeat",
+    "body": [
+      "call strings.repeat ${1:value} ${2:n}"
+    ],
+    "description": "strings.repeat str value int n -> str. Requires std:strings with the default alias."
+  },
+  "Call strings.unique": {
+    "prefix": "std-strings-unique",
+    "body": [
+      "call strings.unique ${1:xs}"
+    ],
+    "description": "strings.unique strs xs -> strs. Requires std:strings with the default alias."
+  }
+}

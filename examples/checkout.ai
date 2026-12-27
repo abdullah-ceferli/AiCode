@@ -1,0 +1,2 @@
+dict:float prices strs cart
+return sum map cart k get prices k

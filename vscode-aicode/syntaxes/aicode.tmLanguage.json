@@ -1,0 +1,188 @@
+{
+  "name": "AICode",
+  "scopeName": "source.aicode",
+  "patterns": [
+    {
+      "name": "comment.line.number-sign.aicode",
+      "match": "#.*$"
+    },
+    {
+      "name": "string.quoted.double.aicode",
+      "begin": "\"",
+      "end": "\"|$",
+      "patterns": [
+        {
+          "name": "constant.character.escape.aicode",
+          "match": "\\\\(?:[\"\\\\/bfnrt]|u[0-9a-fA-F]{4})"
+        },
+        {
+          "name": "invalid.illegal.escape.aicode",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "constant.numeric.aicode",
+      "match": "(?<!\\S)[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?(?=\\s|#|$)"
+    },
+    {
+      "name": "constant.language.empty-array.aicode",
+      "match": "\\[\\]"
+    },
+    {
+      "name": "constant.language.boolean.aicode",
+      "match": "\\b(?:true|false)\\b"
+    },
+    {
+      "match": "\\b(use)\\s+([A-Za-z_][A-Za-z_0-9]*)\\b",
+      "captures": {
+        "1": {
+          "name": "keyword.control.import.aicode"
+        },
+        "2": {
+          "name": "entity.name.namespace.aicode"
+        }
+      }
+    },
+    {
+      "match": "\\b(self)(\\.)([A-Za-z_][A-Za-z_0-9]*)\\b",
+      "captures": {
+        "1": {
+          "name": "variable.language.aicode"
+        },
+        "2": {
+          "name": "punctuation.accessor.aicode"
+        },
+        "3": {
+          "name": "variable.other.property.aicode"
+        }
+      }
+    },
+    {
+      "name": "variable.language.aicode",
+      "match": "\\bself\\b"
+    },
+    {
+      "match": "\\b([A-Za-z_][A-Za-z_0-9]*)(\\.)(new)\\b",
+      "captures": {
+        "1": {
+          "name": "entity.name.type.aicode"
+        },
+        "2": {
+          "name": "punctuation.accessor.aicode"
+        },
+        "3": {
+          "name": "entity.name.function.aicode"
+        }
+      }
+    },
+    {
+      "match": "\\b([a-z_][A-Za-z_0-9]*)(\\.)([A-Za-z_][A-Za-z_0-9]*)\\b",
+      "captures": {
+        "1": {
+          "name": "variable.other.readwrite.aicode"
+        },
+        "2": {
+          "name": "punctuation.accessor.aicode"
+        },
+        "3": {
+          "name": "variable.other.property.aicode"
+        }
+      }
+    },
+    {
+      "match": "\\b(class|impl|struct|enum|type|make)\\s+([A-Za-z_][A-Za-z_0-9]*)\\b",
+      "captures": {
+        "1": {
+          "name": "storage.type.aicode"
+        },
+        "2": {
+          "name": "entity.name.type.aicode"
+        }
+      }
+    },
+    {
+      "match": "\\b([A-Za-z_][A-Za-z_0-9]*)(\\.)([A-Za-z_][A-Za-z_0-9]*)\\b",
+      "captures": {
+        "1": {
+          "name": "entity.name.type.aicode"
+        },
+        "2": {
+          "name": "punctuation.accessor.aicode"
+        },
+        "3": {
+          "name": "variable.other.property.aicode"
+        }
+      }
+    },
+    {
+      "match": "\\b(fn)\\s+([A-Za-z_][A-Za-z_0-9]*)\\b",
+      "captures": {
+        "1": {
+          "name": "storage.type.function.aicode"
+        },
+        "2": {
+          "name": "entity.name.function.aicode"
+        }
+      }
+    },
+    {
+      "match": "\\b(const)\\s+([A-Za-z_][A-Za-z_0-9]*)\\b",
+      "captures": {
+        "1": {
+          "name": "storage.modifier.aicode"
+        },
+        "2": {
+          "name": "variable.other.constant.aicode"
+        }
+      }
+    },
+    {
+      "match": "(?<!\\S)->(?=\\s|$)",
+      "name": "keyword.operator.return-type.aicode"
+    },
+    {
+      "match": "\\b(call)\\s+([A-Za-z_][A-Za-z_0-9]*(?:\\.[A-Za-z_][A-Za-z_0-9]*)?)\\b",
+      "captures": {
+        "1": {
+          "name": "keyword.control.call.aicode"
+        },
+        "2": {
+          "name": "entity.name.function.aicode"
+        }
+      }
+    },
+    {
+      "name": "storage.type.aicode",
+      "match": "\\b(?:dict(?::(?:int|float|bool|str))?|ints?|floats?|bools?|strs?|json|object|array)\\b"
+    },
+    {
+      "name": "keyword.control.aicode",
+      "match": "\\b(?:if|else|end|range|each|break|assert|return|call)\\b"
+    },
+    {
+      "name": "storage.modifier.aicode",
+      "match": "\\b(?:set|new|list)\\b"
+    },
+    {
+      "name": "keyword.operator.word.aicode",
+      "match": "\\b(?:and|or|not|eq|ne|lt|le|gt|ge|as|add|sub|mul|div|mod)\\b"
+    },
+    {
+      "name": "support.function.io.aicode",
+      "match": "\\b(?:fetch|post|http|tcp|udp|exec|query|read|write|load|save|append|exists)\\b"
+    },
+    {
+      "name": "support.function.builtin.aicode",
+      "match": "\\b(?:sum|prod|count|any|all|map|zip|filter|parse|dump|put|del|has|keys|values|lookup|real|round|floor|ceil|trunc|abs|sqrt|min|max|cat|lower|upper|trim|contains|starts|ends|text|push|len|get)\\b"
+    },
+    {
+      "name": "entity.name.type.aicode",
+      "match": "\\b[A-Z][a-z][A-Za-z_0-9]*\\b"
+    },
+    {
+      "name": "variable.other.readwrite.aicode",
+      "match": "\\b[A-Za-z_][A-Za-z_0-9]*\\b"
+    }
+  ]
+}

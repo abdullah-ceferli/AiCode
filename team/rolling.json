@@ -1,0 +1,19 @@
+{
+  "goal": "Implement rolling sums in AICode. Inputs are ints xs and int width. Return a list of sums of all consecutive full windows of width elements, ordered from left to right. If width exceeds the length, return an empty list. A nonpositive width must fail with error code assertion, even for empty input. Use small integers for tests.",
+  "nemotron": {
+    "kind": "aicode",
+    "task": "Write a single linear-time function. Maintain a running sum. Subtract the outgoing element before adding the next element. Do not use reserved words for variable names.",
+    "max_tokens": 2048
+  },
+  "kimi": {
+    "kind": "cases",
+    "task": "Write 8 to 10 independent cases. Cover empty lists, negative values, overlapping windows, widths 1 and equal to length, too-wide windows, zero width and a negative width. Check each expected result carefully.",
+    "max_tokens": 2048
+  },
+  "checks": [
+    {"input": {"xs": [4, -1, 3, 0, 6], "width": 3}, "expect": [6, 2, 9]},
+    {"input": {"xs": [], "width": 0}, "error": "assertion"},
+    {"input": {"xs": [7, 1], "width": 3}, "expect": []},
+    {"input": {"xs": [9223372036854775807, 1], "width": 1}, "expect": [9223372036854775807, 1]}
+  ]
+}

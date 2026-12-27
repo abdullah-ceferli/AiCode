@@ -1,0 +1,3 @@
+int x int lo int hi
+assert le lo hi
+return min hi max lo x

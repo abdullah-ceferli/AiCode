@@ -1,0 +1,4 @@
+str name ints scores int pass
+assert and ge pass 0 le pass 100
+assert all scores x and ge x 0 le x 100
+return cat call display name cat ": " call report scores pass

@@ -1,0 +1,6 @@
+[
+  {"input":{"due":0},"expect":0},
+  {"input":{"due":1},"expect":499},
+  {"input":{"due":4999},"expect":499},
+  {"input":{"due":5000},"expect":0}
+]

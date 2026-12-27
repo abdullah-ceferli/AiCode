@@ -1,0 +1,9 @@
+ints xs int needle
+set result -1
+range i len xs
+  if eq get xs i needle
+    set result i
+    break
+  end
+end
+return result

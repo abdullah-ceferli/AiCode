@@ -1,0 +1,3 @@
+str name
+set clean trim name
+return if eq clean "" "Guest" upper clean

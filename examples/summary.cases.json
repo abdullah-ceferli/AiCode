@@ -1,0 +1,6 @@
+[
+  {"input":{"xs":[1.5,2.5]},"expect":{"mean":2.0,"n":2,"positive":true}},
+  {"input":{"xs":[]},"expect":{"mean":0.0,"n":0,"positive":true}},
+  {"input":{"xs":[0,-3,1.5]},"expect":{"mean":-0.5,"n":3,"positive":false}},
+  {"input":{"xs":[true]},"error":"input_type"}
+]

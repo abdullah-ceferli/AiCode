@@ -1,0 +1,178 @@
+{
+  "versions": {
+    "after": "AICode 0.9.0",
+    "before": "AICode 0.8.0"
+  },
+  "repeats": 5,
+  "list_length": 10000,
+  "workloads": [
+    {
+      "name": "integer sum",
+      "median_ns": {
+        "after": 14317,
+        "before": 94409
+      },
+      "samples_ns": {
+        "after": [
+          14094,
+          14873,
+          9775,
+          15896,
+          14317
+        ],
+        "before": [
+          99064,
+          93822,
+          94409,
+          95508,
+          93804
+        ]
+      },
+      "time_saved_pct": 84.8
+    },
+    {
+      "name": "positive sum",
+      "median_ns": {
+        "after": 21918,
+        "before": 140792
+      },
+      "samples_ns": {
+        "after": [
+          15403,
+          24610,
+          23505,
+          15460,
+          21918
+        ],
+        "before": [
+          133997,
+          140400,
+          142856,
+          142545,
+          140792
+        ]
+      },
+      "time_saved_pct": 84.4
+    },
+    {
+      "name": "filtered squares",
+      "median_ns": {
+        "after": 15743,
+        "before": 171003
+      },
+      "samples_ns": {
+        "after": [
+          23363,
+          15672,
+          24523,
+          15743,
+          15471
+        ],
+        "before": [
+          164183,
+          171003,
+          174894,
+          171412,
+          166232
+        ]
+      },
+      "time_saved_pct": 90.8
+    },
+    {
+      "name": "float sum",
+      "median_ns": {
+        "after": 34831,
+        "before": 281240
+      },
+      "samples_ns": {
+        "after": [
+          34831,
+          25791,
+          25327,
+          38522,
+          37593
+        ],
+        "before": [
+          282390,
+          281627,
+          277853,
+          275644,
+          281240
+        ]
+      },
+      "time_saved_pct": 87.6
+    },
+    {
+      "name": "boolean count",
+      "median_ns": {
+        "after": 114746,
+        "before": 236202
+      },
+      "samples_ns": {
+        "after": [
+          111756,
+          124329,
+          118498,
+          112731,
+          114746
+        ],
+        "before": [
+          236202,
+          231561,
+          233153,
+          239656,
+          241886
+        ]
+      },
+      "time_saved_pct": 51.4
+    },
+    {
+      "name": "dot product",
+      "median_ns": {
+        "after": 40788,
+        "before": 245964
+      },
+      "samples_ns": {
+        "after": [
+          40788,
+          43344,
+          27987,
+          18726,
+          46780
+        ],
+        "before": [
+          246219,
+          245964,
+          246418,
+          244537,
+          238892
+        ]
+      },
+      "time_saved_pct": 83.4
+    },
+    {
+      "name": "scalar",
+      "median_ns": {
+        "after": 79,
+        "before": 85
+      },
+      "samples_ns": {
+        "after": [
+          79,
+          77,
+          78,
+          79,
+          79
+        ],
+        "before": [
+          86,
+          94,
+          85,
+          85,
+          85
+        ]
+      },
+      "time_saved_pct": 7.1
+    }
+  ]
+}

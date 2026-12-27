@@ -1,0 +1,9 @@
+[
+  {"input":{"n":0},"expect":1},
+  {"input":{"n":1},"expect":1},
+  {"input":{"n":6},"expect":720},
+  {"input":{"n":20},"expect":2432902008176640000},
+  {"input":{"n":-1},"error":"assertion"},
+  {"input":{"n":21},"error":"overflow"},
+  {"input":{"n":80},"error":"call_depth"}
+]

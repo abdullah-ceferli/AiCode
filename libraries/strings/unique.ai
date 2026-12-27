@@ -1,0 +1,10 @@
+strs xs
+new seen dict:bool
+new result strs
+each s xs
+  if not has seen s
+    push result s
+    put seen s true
+  end
+end
+return result

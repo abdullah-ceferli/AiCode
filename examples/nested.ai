@@ -1,0 +1,3 @@
+json doc
+set rows get doc "rows"
+return map rows row as str get row "name"

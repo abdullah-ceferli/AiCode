@@ -1,0 +1,59 @@
+{
+  "name": "aicode-language",
+  "displayName": "AICode",
+  "description": "Syntax highlighting, indentation and snippets for the compact AICode language (.ai).",
+  "version": "1.4.0",
+  "publisher": "aicode-local",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "keywords": [
+    "aicode",
+    "syntax",
+    "highlighting"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "aicode",
+        "aliases": [
+          "AICode",
+          "aicode"
+        ],
+        "extensions": [
+          ".ai"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "aicode",
+        "scopeName": "source.aicode",
+        "path": "./syntaxes/aicode.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "aicode",
+        "path": "./snippets/aicode.json"
+      },
+      {
+        "language": "aicode",
+        "path": "./snippets/standard.json"
+      }
+    ]
+  }
+}

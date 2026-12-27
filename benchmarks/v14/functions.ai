@@ -1,0 +1,17 @@
+type Cents int
+struct Item str label Cents price end
+
+fn create str label Cents price -> Item
+  assert ge price 0
+  return make Item label price
+end
+
+fn total Item item int qty -> Cents
+  assert ge qty 0
+  return mul Item.price item qty
+end
+
+fn main Cents price int qty -> Cents
+  set item call create "tea" price
+  return call total item qty
+end

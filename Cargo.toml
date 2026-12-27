@@ -1,0 +1,20 @@
+[package]
+name = "aicode"
+version = "1.4.0"
+edition = "2024"
+description = "A small, checked programming language for machine-generated programs"
+
+[dependencies]
+serde_core = "1"
+serde = { version = "1", features = ["derive"] }
+sha2 = "0.10"
+serde_json = { version = "1", features = ["float_roundtrip"] }
+ureq = { version = "3.6", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+rustls = { version = "0.23", default-features = false, features = ["std", "ring", "tls12"] }
+rusqlite = { version = "0.44", features = ["bundled", "limits", "hooks", "extra_check"] }
+mysql = { version = "28.0", default-features = false, features = ["minimal-rust", "rustls-tls-ring"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

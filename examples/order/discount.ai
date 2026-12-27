@@ -1,0 +1,3 @@
+int amount int percent
+assert and ge percent 0 le percent 100
+return sub amount div mul amount percent 100
