@@ -20,7 +20,7 @@ const HELP: &str = "AICode | Rust compiler and runtime
   aicode info                     Show protocol version, types and runtime limits
   aicode selftest                 Check this binary with built-in examples offline
   aicode describe SOURCE          Show named inputs, output type and possible I/O
-  aicode guide [data|files|net|sql|pkg|project|types|classes|edit|all|json]   Print a short model prompt
+  aicode guide [data|files|net|sql|pkg|project|types|classes|traits|edit|all|json]   Print a short model prompt
   aicode std [PREFIX]             Show built-in library signatures
   aicode init DIR                 Create aicode.json and scaffold new directories
   aicode add DIR SPEC...          Pin std:NAME or ALIAS=DIR (relative to project)
@@ -531,6 +531,7 @@ fn cli(out: &mut impl Write) -> Result<bool> {
                     | "project"
                     | "types"
                     | "classes"
+                    | "traits"
                     | "edit"
                     | "all"
             ) =>
@@ -546,6 +547,7 @@ fn cli(out: &mut impl Write) -> Result<bool> {
                 ("project", include_str!("../prompts/project.md")),
                 ("types", include_str!("../prompts/types.md")),
                 ("classes", include_str!("../prompts/classes.md")),
+                ("traits", include_str!("../prompts/traits.md")),
             ] {
                 if path == topic || path == "all" {
                     writeln!(out, "{}", guide.trim()).map_err(io_error)?;

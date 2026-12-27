@@ -5,8 +5,10 @@ use super::*;
 #[derive(Clone)]
 pub(super) struct Signature {
     pub arity: usize,
+    pub typed_args: Vec<(usize, String)>,
     pub result: Option<(String, String)>,
     pub method_file: Option<String>,
+    private_to: Option<(String, Option<String>)>,
 }
 
 impl Signature {
@@ -18,13 +20,38 @@ impl Signature {
             .map(|o| o.file.clone());
         Self {
             arity,
+            typed_args: vec![],
             result,
             method_file,
+            private_to: origin
+                .filter(|o| o.private)
+                .map(|o| (o.file.clone(), o.method.as_ref().map(|(ty, _)| ty.clone()))),
         }
     }
 }
 
 impl Parser<'_> {
+    pub(super) fn check_key(&self, at: usize, object: &Value, key: &Value) -> Result<()> {
+        if let Some(ty) = self.known(object)
+            && !self.inside(&ty)
+            && let Some(private) = self.scope.hidden.get(&ty)
+            && key
+                .get("str")
+                .and_then(Value::as_str)
+                .is_none_or(|k| private.contains(k))
+        {
+            return Err(self.error(
+                at,
+                "private",
+                format!("Use a public field or method of {ty}."),
+            ));
+        }
+        Ok(())
+    }
+    pub(super) fn inside(&self, ty: &str) -> bool {
+        self.method.as_ref().is_some_and(|(owner, _)| owner == ty)
+            && self.scope.owners.get(ty) == Some(&self.file)
+    }
     pub(super) fn known(&self, value: &Value) -> Option<String> {
         let name = value.as_str()?;
         self.known_name(name).map(str::to_owned)
@@ -77,6 +104,11 @@ impl Parser<'_> {
                 format!("Missing {name}.ai. Compile the project directory to use call."),
             )
         })?;
+        if let Some((file, owner)) = &signature.private_to
+            && (file != &self.file || owner.as_ref().is_some_and(|ty| !self.inside(ty)))
+        {
+            return Err(self.error(at, "private", format!("{name} is private.")));
+        }
         let mut remaining = signature.arity;
         let dst = self.temp();
         let mut row = vec![json!("call"), dst.clone()];
@@ -88,6 +120,17 @@ impl Parser<'_> {
         }
         for _ in 0..remaining {
             row.push(self.expr(signatures, depth + 1)?);
+        }
+        for (i, expected) in &signature.typed_args {
+            if let Some(actual) = self.known(&row[*i + 2])
+                && actual != *expected
+            {
+                return Err(self.error(
+                    at,
+                    "generic",
+                    format!("Expected {expected}, got {actual}."),
+                ));
+            }
         }
         self.calls.insert(self.rows.len(), name);
         self.emit(at, Value::Array(row))?;

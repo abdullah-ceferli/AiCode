@@ -2,9 +2,11 @@
 //! definitions within a project or library, never file constants or paths.
 use super::*;
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub(super) struct Scope {
     pub types: Types,
+    pub contracts: BTreeMap<String, Arc<traits::Contract>>,
+    pub hidden: BTreeMap<String, BTreeSet<String>>,
     pub owners: BTreeMap<String, String>,
     pub constants: Vec<(String, Value)>,
     pub cost: usize,
@@ -77,10 +79,27 @@ pub(super) fn resolve(
         let mut scope = Scope::default();
         for (dep, at) in dependencies {
             let imported = &scopes[&dep];
-            if imported.types.is_empty() {
+            if imported.types.is_empty() && imported.contracts.is_empty() {
                 return Err(parser.error(at, "import", format!("{dep} exports no types.")));
             }
+            for (name, definition) in &imported.contracts {
+                if scope.owners.contains_key(name)
+                    || scope
+                        .contracts
+                        .get(name)
+                        .is_some_and(|old| old.file != definition.file)
+                {
+                    return Err(parser.error(at, "import", format!("Ambiguous contract {name}.")));
+                }
+                if scope.contracts.len() >= MAX_DEPTH && !scope.contracts.contains_key(name) {
+                    return Err(parser.error(at, "declaration", "At most 32 visible traits."));
+                }
+                scope.contracts.insert(name.clone(), definition.clone());
+            }
             for (name, owner) in &imported.owners {
+                if scope.contracts.contains_key(name) {
+                    return Err(parser.error(at, "import", format!("Ambiguous type {name}.")));
+                }
                 if let Some(previous) = scope.owners.get(name) {
                     if previous != owner {
                         return Err(parser.error(
@@ -95,6 +114,9 @@ pub(super) fn resolve(
                     return Err(parser.error(at, "declaration", "At most 32 visible types."));
                 }
                 scope.owners.insert(name.clone(), owner.clone());
+                if let Some(hidden) = imported.hidden.get(name) {
+                    scope.hidden.insert(name.clone(), hidden.clone());
+                }
                 parser
                     .types
                     .insert(name.clone(), imported.types[name].clone());
@@ -103,6 +125,7 @@ pub(super) fn resolve(
         parser.file_declarations(&mut scope)?;
         let mut sources = BTreeSet::from([file.as_str()]);
         sources.extend(scope.owners.values().map(String::as_str));
+        sources.extend(scope.contracts.values().map(|c| c.file.as_str()));
         scope.cost = sources.iter().map(|file| prefixes[*file].len()).sum();
         total += scope.cost;
         if total > MAX_BYTES {
@@ -143,8 +166,18 @@ impl Parser<'_> {
         while self.peek().is_some() {
             let at = self.pos;
             let op = self.take()?;
+            if matches!(op, "trait" | "interface") {
+                self.declare_contract(at, scope)?;
+                continue;
+            }
             if op != "const" {
-                self.declare(op, at)?;
+                if self
+                    .peek()
+                    .is_some_and(|name| scope.contracts.contains_key(name))
+                {
+                    return Err(self.error(at, "declaration", "A trait already uses this name."));
+                }
+                self.declare(op, at, scope)?;
                 scope
                     .owners
                     .insert(self.words[at + 1].text.to_owned(), self.file.clone());
@@ -174,6 +207,19 @@ impl Parser<'_> {
         }
         self.method = origin.method.clone();
         if let Some((owner, method)) = &origin.method {
+            if let Some(contract) = &origin.contract {
+                let spec =
+                    self.scope.contracts.get(contract).ok_or_else(|| {
+                        self.error(0, "trait", format!("Unknown trait {contract}."))
+                    })?;
+                if !spec.methods.contains_key(method) || origin.private {
+                    return Err(self.error(
+                        0,
+                        "trait",
+                        format!("Expected a public method declared by {contract}, got {method}."),
+                    ));
+                }
+            }
             let fields = self.types.get(owner).and_then(Definition::fields);
             if self.scope.owners.get(owner) != Some(&origin.file) || fields.is_none() {
                 return Err(self.error(

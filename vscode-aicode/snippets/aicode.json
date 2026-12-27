@@ -1,4 +1,29 @@
 {
+  "Declare a trait": {
+    "prefix": "trait",
+    "description": "Define a method contract.",
+    "body": [
+      "trait ${1:Priced}",
+      "\tfn ${2:total} int n -> int",
+      "end"
+    ]
+  },
+  "Declare an interface": {
+    "prefix": "interface",
+    "description": "Define an interface with a label method.",
+    "body": [
+      "interface ${1:Named} fn ${2:label} -> str end"
+    ]
+  },
+  "Generic identity function": {
+    "prefix": "generic",
+    "description": "Declare a generic function with an explicit return type.",
+    "body": [
+      "fn ${1:id}<T> T ${2:x} -> T",
+      "\treturn $2",
+      "end"
+    ]
+  },
   "Iterate items": {
     "prefix": "each",
     "description": "Iterate over items and push each result into an existing list.",

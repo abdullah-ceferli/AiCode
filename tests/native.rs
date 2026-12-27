@@ -99,7 +99,32 @@ fn emitted_rust_matches_vm_results_errors_and_source_locations() {
         cart.function("main").unwrap(),
         cases.into_iter().map(|v| v["input"].clone()).collect(),
     );
+    let pricing = Project::compile(&std::collections::BTreeMap::from([
+        (
+            "contracts".into(),
+            include_str!("../examples/pricing/contracts.ai").into(),
+        ),
+        (
+            "items".into(),
+            include_str!("../examples/pricing/items.ai").into(),
+        ),
+        (
+            "main".into(),
+            include_str!("../examples/pricing/main.ai").into(),
+        ),
+    ]))
+    .unwrap();
+    let cases: Vec<Value> =
+        serde_json::from_str(include_str!("../examples/pricing/cases.json")).unwrap();
+    add(
+        pricing.function("main").unwrap(),
+        cases.into_iter().map(|v| v["input"].clone()).collect(),
+    );
     for (code, inputs) in [
+        (
+            "fn repeat<T> T x int n -> T return if le n 0 x call repeat<T> x sub n 1 end fn main int n return call repeat<str> \"ok\" n end",
+            vec![json!({"n":4}), json!({"n":50})],
+        ),
         (
             "class Step int size end impl Step fn times int n -> int return if le n 0 0 add self.size self.times sub n 1 end end fn main int n set s Step.new 3 return s.times n end",
             vec![json!({"n":4}), json!({"n":40})],

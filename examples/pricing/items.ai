@@ -1,0 +1,39 @@
+use contracts
+class Single private int unit end
+class TwoForOne private int unit end
+
+private fn checked int price -> int
+  assert ge price 0
+  return price
+end
+
+impl Single
+  public fn new int price
+    return make Single call checked price
+  end
+end
+impl Priced for Single
+  fn total int qty -> int
+    return mul self.unit qty
+  end
+end
+impl Named for Single
+  fn label -> str return "Single" end
+end
+
+impl TwoForOne
+  public fn new int price
+    return make TwoForOne call checked price
+  end
+  private fn charged int qty -> int
+    return add div qty 2 mod qty 2
+  end
+end
+impl Priced for TwoForOne
+  fn total int qty -> int
+    return mul self.unit self.charged qty
+  end
+end
+impl Named for TwoForOne
+  fn label -> str return "Two for one" end
+end

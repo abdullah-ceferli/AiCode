@@ -1,0 +1,16 @@
+trait Priced
+  fn total int qty -> int
+end
+
+interface Named
+  fn label -> str
+end
+
+public fn quote<T:Priced> T item int qty -> int
+  assert ge qty 0
+  return item.total qty
+end
+
+public fn title<T:Named> T item -> str
+  return item.label
+end

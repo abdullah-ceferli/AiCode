@@ -78,6 +78,7 @@ pub struct Program {
 
 pub(crate) struct Code {
     pub(crate) types: crate::document::contracts::Types,
+    pub(crate) trait_info: Value,
     pub(crate) checks: Vec<String>,
     pub(crate) named_inputs: BTreeMap<String, String>,
     pub(crate) named_output: Option<String>,
@@ -106,6 +107,7 @@ impl Code {
     pub(crate) fn empty() -> Self {
         Self {
             types: BTreeMap::new(),
+            trait_info: Value::Null,
             checks: vec![],
             named_inputs: BTreeMap::new(),
             named_output: None,
@@ -182,6 +184,9 @@ impl Program {
             serde_json::json!({"inputs":inputs, "output":self.result_name(), "audit":self.audit()});
         if !self.code().types.is_empty() {
             description["types"] = serde_json::json!(&self.code().types);
+        }
+        if !self.code().trait_info.is_null() {
+            description["traits"] = self.code().trait_info.clone();
         }
         description
     }

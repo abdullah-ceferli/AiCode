@@ -11,10 +11,14 @@ use std::sync::Arc;
 mod declarations;
 #[path = "editing.rs"]
 mod editing;
+#[path = "generics.rs"]
+mod generics;
 #[path = "methods.rs"]
 mod methods;
 #[path = "sharing.rs"]
 mod sharing;
+#[path = "traits.rs"]
+mod traits;
 use crate::document::contracts::{Definition, Types, storage};
 use methods::Signature;
 #[path = "units.rs"]
@@ -41,6 +45,7 @@ pub struct Project {
     callers: BTreeMap<String, BTreeSet<String>>,
     bytes: usize,
     origins: BTreeMap<String, units::Origin>,
+    templates: BTreeMap<String, generics::Template>,
 }
 
 /// Temporary, read-only view of an edit, before it is accepted.
@@ -50,6 +55,7 @@ pub struct Preview<'a> {
 }
 impl Preview<'_> {
     pub fn function(&self, name: &str) -> Result<&Program> {
+        self.base.check_entry(name)?;
         match self.edits.get(name) {
             Some(module) => Ok(&module.function),
             None => self.base.function(name),
@@ -75,6 +81,22 @@ impl Project {
         edits: &Sources,
         check: impl FnOnce(&Preview<'_>) -> Result<T>,
     ) -> Result<(usize, T)> {
+        if self.templates.is_empty() {
+            return self.compile_edits(edits, check);
+        }
+        // A failed specialization or preview must leave the live project intact.
+        let mut next = self.clone();
+        let expanded = next.specialize(edits)?;
+        let answer = next.compile_edits(&expanded, check)?;
+        *self = next;
+        Ok(answer)
+    }
+
+    fn compile_edits<T>(
+        &mut self,
+        edits: &Sources,
+        check: impl FnOnce(&Preview<'_>) -> Result<T>,
+    ) -> Result<(usize, T)> {
         let mut count = self.modules.len();
         let mut bytes = self.bytes;
         let mut changed = BTreeSet::new();
@@ -86,7 +108,8 @@ impl Project {
             };
             let registered_method = self.origins.get(name).is_some_and(|o| o.method.is_some())
                 && name.split('.').all(compiler::valid_name);
-            if !valid && !registered_method {
+            let specialized = name.contains('<') && self.origins.contains_key(name);
+            if !valid && !registered_method && !specialized {
                 return Err(Error::new(
                     "module_name",
                     name,
@@ -139,6 +162,7 @@ impl Project {
                 let mut p = Parser::tokens(&origin.file, text, origin.line, origin.column)?;
                 p.include_scope(origin)?;
                 p.parameters()?;
+                p.check_trait_header(origin)?;
                 p
             } else {
                 Parser::header(&format!("{name}.ai"), text)?
@@ -146,20 +170,41 @@ impl Project {
             let origin = self.origins.get(name);
             let file = origin.map_or(name.as_str(), |o| o.file.strip_suffix(".ai").unwrap());
             p.namespace = file.split_once('.').map(|(a, _)| a.to_owned());
-            headers.insert(
-                name.as_str(),
-                Signature::new(p.params.len(), p.named_output.as_deref(), origin),
-            );
+            let mut signature = Signature::new(p.params.len(), p.named_output.as_deref(), origin);
+            if name.contains('<') {
+                signature.typed_args = p
+                    .params
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(i, param)| p.named_inputs.get(param).map(|ty| (i, ty.clone())))
+                    .collect();
+            }
+            headers.insert(name.as_str(), signature);
             pending.insert(name.clone(), p);
         }
         let signature = |name: &str| {
             headers.get(name).cloned().or_else(|| {
                 self.modules.get(name).map(|m| {
-                    Signature::new(
+                    let mut signature = Signature::new(
                         m.params.len(),
                         m.function.code().named_output.as_deref(),
                         self.origins.get(name),
-                    )
+                    );
+                    if name.contains('<') {
+                        signature.typed_args = m
+                            .params
+                            .iter()
+                            .enumerate()
+                            .filter_map(|(i, param)| {
+                                m.function
+                                    .code()
+                                    .named_inputs
+                                    .get(param)
+                                    .map(|ty| (i, ty.clone()))
+                            })
+                            .collect();
+                    }
+                    signature
                 })
             })
         };
@@ -237,6 +282,7 @@ impl Project {
                 );
             }
         }
+        self.check_contracts(&staged)?;
         let answer = check(&Preview {
             base: self,
             edits: &staged,
@@ -270,6 +316,7 @@ impl Project {
     }
 
     pub fn function(&self, name: &str) -> Result<&Program> {
+        self.check_entry(name)?;
         Ok(&self.module(name)?.function)
     }
     pub fn source(&self, name: &str) -> Result<&str> {
@@ -283,7 +330,7 @@ impl Project {
     pub fn expand_bodies(&self, bodies: &Sources) -> Result<Sources> {
         let mut edits = BTreeMap::new();
         for (name, body) in bodies {
-            self.function(name)?;
+            self.module(name)?;
             let body = body.trim_start_matches('\u{feff}');
             if body
                 .lines()
@@ -345,8 +392,16 @@ impl Project {
     pub fn api(&self, prefix: &str) -> String {
         self.modules
             .keys()
-            .filter(|name| name.starts_with(prefix))
+            .filter(|name| {
+                name.starts_with(prefix) && !name.contains('<') && self.check_entry(name).is_ok()
+            })
             .map(|name| self.signature(name))
+            .chain(
+                self.templates
+                    .iter()
+                    .filter(|(name, t)| name.starts_with(prefix) && !t.origin.private)
+                    .map(|(_, t)| t.signature.clone()),
+            )
             .collect()
     }
 
@@ -377,7 +432,11 @@ impl Project {
         let constants = pack(self.shared(name));
         let body = pack(&self.modules[name].source);
         if let Some((owner, method)) = self.origins.get(name).and_then(|o| o.method.as_ref()) {
-            format!("{constants} impl {owner} fn {method} {body} end end")
+            let target = self.origins[name]
+                .contract
+                .as_ref()
+                .map_or_else(|| owner.clone(), |c| format!("{c} for {owner}"));
+            format!("{constants} impl {target} fn {method} {body} end end")
         } else if constants.is_empty() {
             body
         } else {
@@ -710,6 +769,9 @@ impl<'a> Parser<'a> {
                 _ => return Err(self.error(at, "statement", format!("Unexpected '{op}'. Use const, set, new, list, push, put, del, exec, write, append, save, if, else, end, range, each, break, assert or return."))),
             };
             if !self.types.is_empty() {
+                if matches!(op, "put" | "del") {
+                    self.check_key(at, &row[1], &row[2])?;
+                }
                 if matches!(op, "else" | "end")
                     && let Some(names) = self.blocks.pop()
                 {
@@ -875,6 +937,9 @@ impl<'a> Parser<'a> {
             for _ in 1..action.args().len() {
                 row.push(self.expr(signatures, depth + 1)?);
             }
+            if matches!(word, "get" | "lookup" | "has") && !self.scope.hidden.is_empty() {
+                self.check_key(at, &row[2], &row[3])?;
+            }
             self.emit(at, Value::Array(row))?;
             return Ok(dst);
         }
@@ -1007,6 +1072,9 @@ impl<'a> Parser<'a> {
                     program.ty().name()
                 ),
             ));
+        }
+        for (name, spec) in &self.scope.contracts {
+            program.trait_info[name] = json!(&spec.methods);
         }
         program.types = self.types;
         program.named_inputs = self.named_inputs;

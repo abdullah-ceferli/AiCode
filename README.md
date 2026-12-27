@@ -1,8 +1,39 @@
-# AICode 1.4
+# AICode 1.5
 
 A small programming language implemented in Rust for models that generate text. A file can hold one function or a group of named functions. A model can read just the function it needs and the signatures it calls, change one file, and get a precise compiler or test error back.
 
 AICode handles Unicode text, signed integers, finite floating-point numbers, booleans, typed lists, string-keyed dictionaries and nested JSON. The host chooses which files, network destinations and database a program can access. Direct and mutual recursion use explicit return types. Model compatibility and first-try accuracy need separate evaluation on the models you intend to use.
+
+## What's new in 1.5
+
+Traits and interfaces let different types implement the same methods. A generic function can then use either type. For example, this program returns 750.
+
+```text
+trait Priced fn total int n -> int end
+class Item private int price end
+impl Item
+  public fn new int p assert ge p 0 return make Item p end
+end
+impl Priced for Item
+  fn total int n -> int return mul self.price n end
+end
+fn quote<T:Priced> T item int qty -> int return item.total qty end
+fn main return call quote<Item> Item.new 250 3 end
+```
+
+The [pricing project](examples/pricing) splits the contracts, implementations and caller across three files. Change `deal` to `true` to charge for two of the three items and return a total of 500.
+
+```powershell
+.\aicode.exe guide traits
+.\aicode.exe api examples/pricing
+.\aicode.exe test examples/pricing
+.\aicode.exe run examples/pricing '{"price":250,"qty":3,"deal":false}'
+```
+
+- `trait` and `interface` mean the same thing. List one or more `fn` signatures with return types, then one closing `end`. Write `impl Priced for Item` in the file that defines `Item`. Required methods must be public and match the parameter types and result. The receiver `self` is implicit.
+- Put up to eight distinct capitalized type parameters on a standalone function, such as `fn first<T,U> T x U y -> T return x end`. Supply concrete types explicitly, as in `call first<int,str> 3 "abc"`. A bound like `T:Priced` requires a declared implementation. Each concrete combination is compiled once per project. Template bodies are checked as calls instantiate them. Generic classes and automatic type inference for calls are outside this release.
+- Visibility defaults to `public`. A `private fn` outside an implementation is local to its file. A private field or method can be used by the owning type's implementations. Define a public constructor to initialize private fields. This is a source-level check. Class values are still JSON objects and serializing them includes private fields. Keep secrets out of serialized values.
+- Run `aicode guide traits` for a compact example. The default guide stays unchanged. Type `trait`, `interface` or `generic` in VS Code for the new snippets.
 
 ## What's new in 1.4
 
@@ -367,7 +398,7 @@ Statistics use population variance. The minimum, maximum and span require nonemp
 
 ### VS Code
 
-Install the [AICode extension](vscode-aicode/README.md) using `code --install-extension ./aicode-language-1.4.0.vsix`. Open an `.ai` file and type `std-`, then press Ctrl+Space. Each standard function has a snippet with argument names and types. These snippets use the default aliases. Add the matching package to your project before running the code.
+Install the [AICode extension](vscode-aicode/README.md) using `code --install-extension ./aicode-language-1.5.0.vsix`. Open an `.ai` file and type `std-`, then press Ctrl+Space. Each standard function has a snippet with argument names and types. These snippets use the default aliases. Add the matching package to your project before running the code.
 
 ## Networking and SQL in 0.6
 

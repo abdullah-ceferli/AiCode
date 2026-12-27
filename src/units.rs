@@ -9,6 +9,8 @@ pub(super) struct Origin {
     pub column: usize,
     pub constants: Arc<str>,
     pub method: Option<(String, String)>,
+    pub private: bool,
+    pub contract: Option<String>,
     pub scope: Arc<sharing::Scope>,
 }
 
@@ -21,7 +23,10 @@ pub fn grouped(text: &str) -> bool {
         .flat_map(line_words);
     loop {
         match words.next() {
-            Some("fn" | "struct" | "type" | "enum" | "use" | "class" | "impl") => return true,
+            Some(
+                "fn" | "struct" | "type" | "enum" | "use" | "class" | "impl" | "trait"
+                | "interface" | "public" | "private",
+            ) => return true,
             Some("const") => {
                 words.next();
                 words.next();
@@ -66,7 +71,7 @@ fn split(
         )
     };
     while let Some(w) = words.peek().copied() {
-        if matches!(w.text, "fn" | "impl") {
+        if matches!(w.text, "fn" | "impl" | "private" | "public") {
             break;
         }
         words.next();
@@ -75,6 +80,12 @@ fn split(
         } else if matches!(w.text, "const" | "type") {
             words.next();
             words.next();
+        } else if matches!(w.text, "trait" | "interface") {
+            for word in words.by_ref() {
+                if word.text == "end" {
+                    break;
+                }
+            }
         } else if matches!(w.text, "enum" | "struct" | "class") {
             while let Some(token) = words.next_if(|word| word.text != "fn") {
                 if token.text == "end" {
@@ -87,6 +98,7 @@ fn split(
     let constants: Arc<str> = Arc::from(&source[..boundary]);
     prefixes.insert(file.clone(), constants.clone());
     let mut owner = None;
+    let mut contract = None;
     while let Some(mut start) = words.next() {
         if start.text == "impl" {
             if owner.is_some() {
@@ -99,7 +111,23 @@ fn split(
                 return Err(err(ty, "Invalid impl type."));
             }
             owner = Some(ty.text);
+            if words.next_if(|w| w.text == "for").is_some() {
+                let target = words
+                    .next()
+                    .ok_or_else(|| err(ty, "Expected impl TRAIT for TYPE."))?;
+                if !compiler::valid_name(target.text) {
+                    return Err(err(target, "Invalid implementing type."));
+                }
+                owner = Some(target.text);
+                contract = Some(ty.text.to_owned());
+            }
             start = words.next().ok_or_else(|| err(ty, "Missing method."))?;
+        }
+        let private = start.text == "private";
+        if private || start.text == "public" {
+            start = words
+                .next()
+                .ok_or_else(|| err(start, "Expected fn after visibility."))?;
         }
         if start.text != "fn" {
             return Err(err(start, "Expected fn NAME ... end."));
@@ -107,9 +135,11 @@ fn split(
         let name = words
             .next()
             .ok_or_else(|| err(start, "Expected fn NAME ... end."))?;
-        if !compiler::valid_name(name.text) || name.text == "fn" {
+        let template = owner.is_none() && name.text.contains('<');
+        if (!template && !compiler::valid_name(name.text)) || name.text == "fn" {
             return Err(err(name, "Expected a function identifier."));
         }
+        let requirement = contract.clone();
         let method = owner.map(|ty| (ty.to_owned(), name.text.to_owned()));
         let local = owner.map_or_else(|| name.text.to_owned(), |ty| format!("{ty}.{}", name.text));
         let key = match stem.split_once('.') {
@@ -122,14 +152,16 @@ fn split(
             .ok_or_else(|| err(name, "Missing function body."))?;
         let mut last = first;
         let mut previous = None;
-        while let Some(token) =
-            words.next_if(|w| w.text != "fn" && !(w.text == "impl" && last.text == "end"))
-        {
+        while let Some(token) = words.next_if(|w| {
+            w.text != "fn"
+                && !(matches!(w.text, "impl" | "private" | "public") && last.text == "end")
+        }) {
             previous = Some(last);
             last = token;
         }
         if owner.is_some() && last.text == "end" && previous.is_some_and(|w| w.text == "end") {
             owner = None;
+            contract = None;
             last = previous.unwrap();
         }
         if last.text != "end" || pos(last) == pos(first) {
@@ -154,6 +186,8 @@ fn split(
                 column: first.position,
                 constants: constants.clone(),
                 method,
+                private,
+                contract: requirement,
                 scope: Arc::default(),
             },
         );
@@ -201,6 +235,7 @@ impl Project {
                 origin.scope = scopes[&origin.file].clone();
                 project.bytes += origin.scope.cost;
             }
+            project.take_templates(&mut expanded)?;
             project.apply(&expanded, |_| Ok(()))?;
         } else {
             project.apply(files, |_| Ok(()))?;

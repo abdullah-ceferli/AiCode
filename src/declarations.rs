@@ -2,7 +2,12 @@
 use super::*;
 
 impl Parser<'_> {
-    pub(super) fn declare(&mut self, op: &str, at: usize) -> Result<()> {
+    pub(super) fn declare(
+        &mut self,
+        op: &str,
+        at: usize,
+        scope: &mut sharing::Scope,
+    ) -> Result<()> {
         let name = self.name()?;
         if matches!(
             name,
@@ -32,6 +37,15 @@ impl Parser<'_> {
                 let mut names = BTreeSet::new();
                 let mut fields = vec![];
                 while self.peek() != Some("end") {
+                    let private =
+                        self.peek() == Some("private") && !self.types.contains_key("private");
+                    if op != "enum"
+                        && (private
+                            || (self.peek() == Some("public")
+                                && !self.types.contains_key("public")))
+                    {
+                        self.take()?;
+                    }
                     let ty = if op != "enum" {
                         let ty = self.take()?;
                         if storage(&self.types, ty).is_none() {
@@ -58,6 +72,13 @@ impl Parser<'_> {
                         ));
                     }
                     if let Some(ty) = ty {
+                        if private {
+                            scope
+                                .hidden
+                                .entry(name.to_owned())
+                                .or_default()
+                                .insert(member.to_owned());
+                        }
                         fields.push((member.to_owned(), ty.to_owned()));
                     }
                 }
@@ -105,16 +126,6 @@ impl Parser<'_> {
         depth: usize,
     ) -> Result<Value> {
         let ty = self.take()?;
-        if matches!(self.types.get(ty), Some(Definition::Class(_)))
-            && self.method_target(ty, "new", signatures).is_some()
-            && !self.method.as_ref().is_some_and(|(owner, _)| owner == ty)
-        {
-            return Err(self.error(
-                at,
-                "constructor",
-                format!("Use {ty}.new to construct this class."),
-            ));
-        }
         self.construct(ty, at, signatures, depth)
     }
 
@@ -125,6 +136,23 @@ impl Parser<'_> {
         signatures: &Signatures<'_>,
         depth: usize,
     ) -> Result<Value> {
+        if self.scope.hidden.contains_key(ty) && !self.inside(ty) {
+            return Err(self.error(
+                at,
+                "private",
+                format!("Private fields of {ty} require a public constructor."),
+            ));
+        }
+        if matches!(self.types.get(ty), Some(Definition::Class(_)))
+            && self.method_target(ty, "new", signatures).is_some()
+            && !self.inside(ty)
+        {
+            return Err(self.error(
+                at,
+                "constructor",
+                format!("Use {ty}.new to construct this class."),
+            ));
+        }
         let Some(fields) = self.types.get(ty).and_then(Definition::fields) else {
             return Err(self.error(
                 at + 1,
@@ -156,6 +184,15 @@ impl Parser<'_> {
         signatures: &Signatures<'_>,
         depth: usize,
     ) -> Result<Value> {
+        if self
+            .scope
+            .hidden
+            .get(ty)
+            .is_some_and(|fields| fields.contains(key))
+            && !self.inside(ty)
+        {
+            return Err(self.error(at, "private", format!("{ty}.{key} is private.")));
+        }
         let field_ty = match &self.types[ty] {
             Definition::Enum(variants) => {
                 if receiver.is_some() || !variants.contains(key) {

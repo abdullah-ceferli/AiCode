@@ -37,12 +37,12 @@
     ]
   ],
   "indentationRules": {
-    "increaseIndentPattern": "^\\s*(?:fn|impl|class|struct|enum|if|else|each|range)\\b(?!.*\\bend\\s*(?:#.*)?$)",
+    "increaseIndentPattern": "^\\s*(?:(?:public\\s+|private\\s+)?fn|trait|interface|impl|class|struct|enum|if|else|each|range)\\b(?!.*\\bend\\s*(?:#.*)?$)",
     "decreaseIndentPattern": "^\\s*(?:else|end)\\b"
   },
   "folding": {
     "markers": {
-      "start": "^\\s*(?:fn|impl|class|struct|enum|each|if|range)\\b",
+      "start": "^\\s*(?:(?:public\\s+|private\\s+)?fn|trait|interface|impl|class|struct|enum|each|if|range)\\b",
       "end": "^\\s*end\\b"
     }
   }

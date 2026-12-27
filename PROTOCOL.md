@@ -1,6 +1,14 @@
 # AICode version 1 contract
 
-Use `aicode info` to identify the installed compiler. Read `result.protocol` for the host interface and `result.version` for the release. Versions 1.0.0 through 1.4.0 report protocol 1. Version 1.1 adds a `features` array containing `function_blocks`, `typed_recursion` and `constants`. Older installations may omit it.
+Use `aicode info` to identify the installed compiler. Read `result.protocol` for the host interface and `result.version` for the release. Versions 1.0.0 through 1.5.0 report protocol 1. Version 1.1 adds a `features` array containing `function_blocks`, `typed_recursion` and `constants`. Older installations may omit it.
+
+## Changes in 1.5
+
+The feature flags are `traits`, `interfaces`, `generic_functions` and `visibility`. The optional `traits` object in `describe` maps a visible contract name to its methods. Each method has an ordered `args` array of type names excluding `self` and a `result` type name. Both contract keywords use this representation. Class fields retain their JSON representation regardless of visibility.
+
+The public `api` lists generic signatures once, including any bounds. It omits private functions, private methods and generated specializations. A private function cannot be selected as the entry point. Private helpers remain available to the defining file and private members to the owning implementation. Field visibility is enforced on typed source expressions. Reading or serializing raw JSON can still expose those fields.
+
+Supply explicit types with `call name<T,U>`. A template requires a declared result type. New type combinations requested by edited callers are compiled with the candidate program. If a checked edit fails, the live program remains unchanged. Edit generic definitions and contracts in their source files and reload the project. Error codes include `trait`, `generic` and `private`. Protocol version 1 and the default prompt remain unchanged.
 
 ## Changes in 1.4
 

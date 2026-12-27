@@ -1,4 +1,4 @@
-AICode 1.4.0 for Windows x64
+AICode 1.5.0 for Windows x64
 Third-party notices from the locked Cargo dependencies, including build tools.
 Identical license texts are grouped below.
 

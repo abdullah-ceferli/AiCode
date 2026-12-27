@@ -1,0 +1,15 @@
+use items
+
+fn main int price int qty bool deal
+  new result object
+  if deal
+    set item TwoForOne.new price
+    put result "label" call title<TwoForOne> item
+    put result "total" call quote<TwoForOne> item qty
+  else
+    set item Single.new price
+    put result "label" call title<Single> item
+    put result "total" call quote<Single> item qty
+  end
+  return result
+end

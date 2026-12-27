@@ -1,0 +1,11 @@
+[
+  {"input":{"price":250,"qty":3,"deal":true},"expect":{"label":"Two for one","total":500}},
+  {"input":{"price":250,"qty":3,"deal":false},"expect":{"label":"Single","total":750}},
+  {"input":{"price":100,"qty":4,"deal":true},"expect":{"label":"Two for one","total":200}},
+  {"input":{"price":100,"qty":0,"deal":true},"expect":{"label":"Two for one","total":0}},
+  {"input":{"price":-1,"qty":3,"deal":true},"error":"assertion"},
+  {"input":{"price":10,"qty":-1,"deal":false},"error":"assertion"},
+  {"input":{"price":9223372036854775807,"qty":3,"deal":true},"error":"overflow"},
+  {"input":{"price":1,"qty":9223372036854775807,"deal":true},"expect":{"label":"Two for one","total":4611686018427387904}},
+  {"input":{"price":1,"qty":"3","deal":false},"error":"input_type"}
+]

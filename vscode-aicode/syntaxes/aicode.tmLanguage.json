@@ -30,6 +30,10 @@
       "match": "\\[\\]"
     },
     {
+      "name": "storage.type.generic.aicode",
+      "match": "<[A-Za-z_][A-Za-z0-9_:,]*>"
+    },
+    {
       "name": "constant.language.boolean.aicode",
       "match": "\\b(?:true|false)\\b"
     },
@@ -91,7 +95,7 @@
       }
     },
     {
-      "match": "\\b(class|impl|struct|enum|type|make)\\s+([A-Za-z_][A-Za-z_0-9]*)\\b",
+      "match": "\\b(trait|interface|class|impl|struct|enum|type|make)\\s+([A-Za-z_][A-Za-z_0-9]*)\\b",
       "captures": {
         "1": {
           "name": "storage.type.aicode"
@@ -158,11 +162,11 @@
     },
     {
       "name": "keyword.control.aicode",
-      "match": "\\b(?:if|else|end|range|each|break|assert|return|call)\\b"
+      "match": "\\b(?:if|else|end|for|range|each|break|assert|return|call)\\b"
     },
     {
       "name": "storage.modifier.aicode",
-      "match": "\\b(?:set|new|list)\\b"
+      "match": "\\b(?:set|new|list|private|public)\\b"
     },
     {
       "name": "keyword.operator.word.aicode",
