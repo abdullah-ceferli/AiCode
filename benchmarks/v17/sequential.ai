@@ -1,0 +1,11 @@
+# Same two requests as parallel_http.ai, awaited one after the other.
+async fn request str url -> int
+  return as int get fetch url "status"
+end
+
+fn main str first str second
+  list status
+  push status await call request first
+  push status await call request second
+  return status
+end

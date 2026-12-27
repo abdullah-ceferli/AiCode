@@ -10,6 +10,7 @@ pub const MAX_ITEMS: usize = 100_000;
 pub const MAX_TEXT_BYTES: usize = 8 * 1024 * 1024;
 pub const MAX_INPUTS: usize = 64;
 pub const MAX_NAME: usize = 32;
+pub const MAX_TASKS: usize = 8;
 pub const MAX_MODULES: usize = 1024;
 pub(crate) const MAX_DEPTH: usize = 32;
 

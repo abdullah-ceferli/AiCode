@@ -75,6 +75,40 @@ fn emitted_rust_matches_vm_results_errors_and_source_locations() {
         &root,
         cases.into_iter().map(|v| v["input"].clone()).collect(),
     );
+    let parallel = Program::compile(include_str!("../examples/parallel.ai")).unwrap();
+    let cases: Vec<Value> =
+        serde_json::from_str(include_str!("../examples/parallel.cases.json")).unwrap();
+    add(
+        &parallel,
+        cases.into_iter().map(|c| c["input"].clone()).collect(),
+    );
+    for source in [
+        include_str!("../prompts/async.md"),
+        "async fn copy ints xs -> ints return xs end fn main list xs push xs 1 spawn t call copy xs push xs 2 return await t end",
+        "async fn f -> int range i 120000 end return 0 end fn main spawn t call f return try await t catch e 3 end",
+        "async fn id<T> T n -> T return n end fn main spawn a call id<int> 5 return add await a await call id<int> 7 end",
+        r#"async fn bad -> int throw "oops" return 1 end fn main spawn t call bad return await t end"#,
+        r#"async fn tag str s -> str return cat s "!" end fn main spawn a call tag "a" spawn b call tag "b" return cat await b await a end"#,
+    ] {
+        add(&Program::compile(source).unwrap(), vec![json!({})]);
+    }
+    let recovery = Program::compile(include_str!("../examples/recovery.ai")).unwrap();
+    let cases: Vec<Value> =
+        serde_json::from_str(include_str!("../examples/recovery.cases.json")).unwrap();
+    add(
+        &recovery,
+        cases.into_iter().map(|c| c["input"].clone()).collect(),
+    );
+    for source in [
+        "return try try div 1 0 catch e unwrap int none catch outer 5",
+        "return try unwrap bool some false catch e true",
+        "set hits 0 range x 4 try range y 3 assert ne y 1 end catch err set hits add hits x end end return hits",
+        r#"new obj object try throw "bad" catch e put obj "reason" e end return obj"#,
+        r#"return try read "private" catch e "ok""#,
+        r#"{"inputs":{},"code":[["set","n",0],["try"],["assert",false],["catch","err"],["set","n",1],["end"],["return","n"]]}"#,
+    ] {
+        add(&Program::compile(source).unwrap(), vec![json!({})]);
+    }
     let shipment = Program::compile(include_str!("../examples/shipment.ai")).unwrap();
     let cases: Vec<Value> =
         serde_json::from_str(include_str!("../examples/shipment.cases.json")).unwrap();

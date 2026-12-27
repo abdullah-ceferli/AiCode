@@ -1,0 +1,19 @@
+# Preserve zero, supply a default for absent values and report invalid input.
+fn readCount json data -> int
+  set value try get data "count" catch err none
+  set n if present value unwrap int value 1
+  if lt n 0
+    throw "Count must be nonnegative"
+  end
+  return n
+end
+
+fn main json data
+  new result object
+  try
+    put result "count" call readCount data
+  catch err
+    put result "error" get err "code"
+  end
+  return result
+end

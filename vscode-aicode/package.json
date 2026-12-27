@@ -2,7 +2,7 @@
   "name": "aicode-language",
   "displayName": "AICode",
   "description": "Syntax highlighting, indentation and snippets for the compact AICode language (.ai).",
-  "version": "1.5.0",
+  "version": "1.7.0",
   "publisher": "aicode-local",
   "engines": {
     "vscode": "^1.85.0"

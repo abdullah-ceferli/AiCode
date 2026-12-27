@@ -166,6 +166,28 @@ pub fn compile(doc: &Value, links: Option<&Links>) -> Result<Code> {
         // Private rows can only be emitted by the compact parser.
         if links.is_some() {
             let op = match name {
+                "@await" => {
+                    let spawn = row[1].as_u64().expect("spawn instruction") as usize;
+                    let Op::Spawn(index) = c.program.ops[spawn] else {
+                        unreachable!("spawn handle")
+                    };
+                    // Each await is reached exactly once in normal execution.
+                    // An immediate try can catch its result but must not skip it.
+                    let mut previous = pc;
+                    for block in c.blocks.iter().rev() {
+                        if !matches!(c.program.ops[block.start], Op::Try(_))
+                            || block.start + 1 != previous
+                        {
+                            return Err(at(
+                                pc,
+                                "await",
+                                "Await a task outside branches and loops. Use try await HANDLE catch err FALLBACK.",
+                            ));
+                        }
+                        previous = block.start;
+                    }
+                    Some(Op::Await(index))
+                }
                 "@expect" => {
                     let src = c.value(pc, 1, &row[1], Arg::Value)?;
                     let ty = row[2].as_str().expect("storage type");
@@ -258,6 +280,11 @@ pub fn compile(doc: &Value, links: Option<&Links>) -> Result<Code> {
             r#"Finish with ["return", value]."#,
         ));
     }
+    c.program.needs_handlers_or_tasks = c
+        .program
+        .ops
+        .iter()
+        .any(|op| matches!(op, Op::Try(_) | Op::Spawn(_)));
     Ok(c.program)
 }
 
@@ -349,7 +376,7 @@ impl Compiler {
                     pc,
                     "type",
                     format!(
-                        "Both if branches must return the same type. Got {} and {}.",
+                        "Both branches must return the same type. Got {} and {}.",
                         binding.slot.ty.name(),
                         src.ty.name()
                     ),
@@ -407,7 +434,22 @@ impl Compiler {
             args,
             dst,
         });
-        Ok(Op::Call(index))
+        if row[0] == "@spawn" {
+            if !self.blocks.is_empty() {
+                return Err(at(
+                    pc,
+                    "async",
+                    "Spawn tasks at the top level of a function.",
+                ));
+            }
+            let handle = row.last().unwrap().as_str().expect("task name");
+            if self.names.contains_key(handle) {
+                return Err(at(pc, "duplicate", "Choose a fresh task name."));
+            }
+            Ok(Op::Spawn(index))
+        } else {
+            Ok(Op::Call(index))
+        }
     }
     fn allocate(&mut self, ty: Ty, initial: i64) -> Slot {
         let id = if ty.collection() {
@@ -533,6 +575,13 @@ impl Compiler {
         let can_return = last && self.blocks.is_empty();
         let mut read = |i: usize| self.value(pc, i + 1, &args[i], action.args()[i]);
         Ok(match action {
+            Action::Extra(Extra::Absent) => {
+                let dst = Slot {
+                    id: self.dest(pc, name(), Ty::Json)?,
+                    ty: Ty::Json,
+                };
+                Op::Extra(Extra::Absent, dst, dst, None)
+            }
             Action::Extra(op) => {
                 use Extra::*;
                 if matches!(op, Exec | Write | Append | Save) {
@@ -557,11 +606,18 @@ impl Compiler {
                     return Ok(Op::Extra(op, dst, arg, other));
                 }
                 let src = read(args.len() - 1)?;
+                if matches!(op, Present | Unwrap) && src.ty != Ty::Json {
+                    return Err(at(
+                        pc,
+                        "type",
+                        "Expected an optional JSON value. Use some VALUE or none.",
+                    ));
+                }
                 let ty = match op {
                     Read | Dump => Ty::Str,
-                    Exists => Ty::Bool,
-                    Parse | Load => Ty::Json,
-                    Cast => {
+                    Exists | Present => Ty::Bool,
+                    Parse | Load | Wrap => Ty::Json,
+                    Cast | Unwrap => {
                         let ty = args[1]
                             .as_str()
                             .and_then(Ty::parse)
@@ -864,6 +920,28 @@ impl Compiler {
                     default,
                 )
             }
+            Action::Try => {
+                self.open(pc);
+                Op::Try(0)
+            }
+            Action::Catch => {
+                let start = self.close(pc)?;
+                let Op::Try(handler) = &mut self.program.ops[start] else {
+                    return Err(at(pc, "catch", "Only a try block can have one catch."));
+                };
+                *handler = pc;
+                if self.names.contains_key(name()) {
+                    return Err(at(
+                        pc,
+                        "duplicate",
+                        "Use a fresh name for the caught error.",
+                    ));
+                }
+                self.open(pc);
+                let error = self.bind(name(), Ty::Json, false);
+                Op::Catch(error.id, 0)
+            }
+            Action::Throw => Op::Throw(read(0)?.id),
             Action::If => {
                 let test = read(0)?;
                 self.open(pc);
@@ -911,6 +989,7 @@ impl Compiler {
                     .blocks
                     .iter_mut()
                     .rev()
+                    .take_while(|b| !matches!(self.program.ops[b.start], Op::Try(_)))
                     .find(|b| matches!(self.program.ops[b.start], Op::For(..)))
                     .ok_or_else(|| at(pc, "break_position", "Use break inside a loop."))?;
                 outer.breaks.push(pc);
@@ -919,7 +998,14 @@ impl Compiler {
             Action::End => {
                 let start = self.close(pc)?;
                 match &mut self.program.ops[start] {
-                    Op::If(_, target) | Op::Jump(target) => {
+                    Op::Try(_) => {
+                        return Err(at(
+                            pc,
+                            "catch",
+                            "A try block requires catch NAME before end.",
+                        ));
+                    }
+                    Op::If(_, target) | Op::Jump(target) | Op::Catch(_, target) => {
                         *target = pc + 1;
                         Op::Nop
                     }

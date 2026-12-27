@@ -33,6 +33,13 @@ async function verify() {
     return tokens(line).tokens.find(t => t.startIndex <= index && index < t.endIndex).scopes.at(-1);
   };
   for (const [line, word, kind] of [
+    ["try", "try", "keyword.control"],
+    ["catch err", "catch", "keyword.control"],
+    ["throw msg", "throw", "keyword.control"],
+    ["async fn cost", "async", "storage.modifier"],
+    ["spawn t call cost", "spawn", "keyword.control"],
+    ["return await t", "await", "keyword.control"],
+    ["unwrap int some 1", "unwrap", "support.function.builtin"],
     ["trait Priced", "trait", "storage.type"],
     ["interface Named", "Named", "entity.name.type"],
     ["impl Priced for Item", "for", "keyword.control"],
@@ -83,6 +90,10 @@ async function verify() {
     }
   }
   const fixtures = {
+    try: ["int n", "return value"],
+    optional: ["json data", ""],
+    async: ["", "fn main return await call square 7 end"],
+    spawn: ["async fn square int n -> int return mul n n end fn main", "return answer end"],
     trait: ["", "fn main return 1 end"],
     interface: ["", "fn main return 1 end"],
     generic: ["", "fn main return call id<int> 7 end"],
@@ -98,6 +109,7 @@ async function verify() {
   assert.ok(inc.test("struct Point") && inc.test("enum State") && !inc.test("enum State A B end"));
   assert.ok(inc.test("impl Item") && inc.test("class Point") && !inc.test("class User str name end"));
   assert.ok(inc.test("fn main int n -> int"));
+  assert.ok(inc.test("try") && inc.test("catch err") && inc.test("private async fn loadData"));
   assert.ok(inc.test("private fn helper") && inc.test("public fn id<T> T x -> T"));
   assert.ok(inc.test("trait Priced") && inc.test("interface Named"));
   const defs = Object.values(JSON.parse(read(snippets[0].path)));

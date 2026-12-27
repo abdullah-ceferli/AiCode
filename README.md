@@ -1,8 +1,61 @@
-# AICode 1.5
+# AICode 1.7
 
 A small programming language implemented in Rust for models that generate text. A file can hold one function or a group of named functions. A model can read just the function it needs and the signatures it calls, change one file, and get a precise compiler or test error back.
 
 AICode handles Unicode text, signed integers, finite floating-point numbers, booleans, typed lists, string-keyed dictionaries and nested JSON. The host chooses which files, network destinations and database a program can access. Direct and mutual recursion use explicit return types. Model compatibility and first-try accuracy need separate evaluation on the models you intend to use.
+
+## What's new in 1.7
+
+Independent calls can run concurrently on bounded Rust worker threads. This example returns 25.
+
+```text
+async fn square int n -> int return mul n n end
+fn main
+  spawn a call square 3
+  spawn b call square 4
+  return add await a await b
+end
+```
+
+- Declare a standalone `async fn`. Use `await call square 3` to evaluate a single call inline. To overlap work, start both calls with `spawn` before awaiting either one. Each worker receives a snapshot of its arguments.
+- Spawn at the top level of a function. Each task needs a fresh name and one unconditional `await`. Use `try await job catch err 0` to recover from a worker error. Branches and loops cannot contain task handles. The runtime joins outstanding workers before leaving a function, including on errors.
+- A run can start at most eight workers. Each reserves up to 100,000 steps, 10,000 collection items, 1 MiB of text, two network calls and 16 file operations from the remaining run budget. Awaiting returns unused capacity. Workers can read granted files and use explicitly granted network origins. They cannot write files, access the database or spawn more workers. Keep transactions and file updates on the calling thread.
+- Thread startup costs time. Use workers for independent requests or substantial work. The [HTTP example](examples/parallel_http.ai) fetches two URLs and returns status codes in input order. Grant each origin with `--net`. The [pricing example](examples/parallel.ai) handles failures from each worker separately.
+
+```powershell
+.\aicode.exe guide async
+.\aicode.exe test examples/parallel.ai
+.\aicode.exe run examples/parallel.ai '{"left":2,"right":5,"qty":3}'
+```
+
+## What's new in 1.6
+
+Optional values use JSON. `none` represents `null`. Use `some 0` to wrap a value, `present value` to test it and `unwrap int value` to read it as a specific type. False, zero and empty strings are present. Wrapping a JSON null still gives none.
+
+```text
+json data
+set value try get data "count" catch e none
+return if present value unwrap int value 0
+```
+
+For `{"data":{"count":0}}` the result is zero. A missing field takes the fallback. Write `try EXPR catch err FALLBACK` when both expressions return the same type. Only the selected path runs. For several statements use a block like this one.
+
+```text
+int n
+set message "OK"
+try
+  if lt n 0
+    throw "Negative quantity"
+  end
+catch err
+  set message as str get err "message"
+end
+return message
+```
+
+The error object has `code`, `message` and `path`. A catch can handle application errors such as missing keys, invalid JSON, failed assertions and division by zero. Compiler errors, host permission failures, resource limits and database errors still stop the run. Completed assignments and external effects are preserved. A catch is not a rollback. Declare variables before the block if you need them afterward and keep one final `return`.
+
+Run `aicode guide errors` or `aicode test examples/recovery.ai`. See [tests and measurements](benchmarks/v17) for interpreter and native checks. Existing compact programs that use the new operation names as variables may need to rename those variables.
 
 ## What's new in 1.5
 
@@ -398,7 +451,7 @@ Statistics use population variance. The minimum, maximum and span require nonemp
 
 ### VS Code
 
-Install the [AICode extension](vscode-aicode/README.md) using `code --install-extension ./aicode-language-1.5.0.vsix`. Open an `.ai` file and type `std-`, then press Ctrl+Space. Each standard function has a snippet with argument names and types. These snippets use the default aliases. Add the matching package to your project before running the code.
+Install the [AICode extension](vscode-aicode/README.md) using `code --install-extension ./aicode-language-1.7.0.vsix`. Open an `.ai` file and type `std-`, then press Ctrl+Space. Each standard function has a snippet with argument names and types. These snippets use the default aliases. Add the matching package to your project before running the code.
 
 ## Networking and SQL in 0.6
 

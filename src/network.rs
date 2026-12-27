@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 use ureq::http::{HeaderName, HeaderValue, Request, Uri};
 
 const TIMEOUT: Duration = Duration::from_secs(5);
-const MAX_CALLS: usize = 16;
+pub(crate) const MAX_CALLS: usize = 16;
 
 fn origin(uri: &Uri) -> Option<String> {
     let scheme = uri.scheme_str()?;

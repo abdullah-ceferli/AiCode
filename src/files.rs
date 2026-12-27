@@ -6,7 +6,7 @@ use std::io::{ErrorKind, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
-const MAX_OPS: usize = 256;
+pub(crate) const MAX_OPS: usize = 256;
 static TEMP_ID: AtomicU64 = AtomicU64::new(0);
 
 fn file_error(pc: usize, err: std::io::Error) -> crate::Error {

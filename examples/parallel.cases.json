@@ -1,0 +1,79 @@
+[
+  {
+    "input": {
+      "left": 2,
+      "right": 5,
+      "qty": 3
+    },
+    "expect": [
+      6,
+      15
+    ]
+  },
+  {
+    "input": {
+      "left": 0,
+      "right": 1,
+      "qty": 3
+    },
+    "expect": [
+      0,
+      3
+    ]
+  },
+  {
+    "input": {
+      "left": -1,
+      "right": 6,
+      "qty": 1
+    },
+    "expect": [
+      null,
+      6
+    ]
+  },
+  {
+    "input": {
+      "left": 9,
+      "right": -1,
+      "qty": 4
+    },
+    "expect": [
+      36,
+      null
+    ]
+  },
+  {
+    "input": {
+      "left": 7,
+      "right": 8,
+      "qty": -1
+    },
+    "expect": [
+      null,
+      null
+    ]
+  },
+  {
+    "input": {
+      "left": 9223372036854775807,
+      "right": 2,
+      "qty": 2
+    },
+    "expect": [
+      null,
+      4
+    ]
+  },
+  {
+    "input": {
+      "left": 5,
+      "right": 7,
+      "qty": 0
+    },
+    "expect": [
+      0,
+      0
+    ]
+  }
+]

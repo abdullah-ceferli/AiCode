@@ -1,6 +1,18 @@
 # AICode version 1 contract
 
-Use `aicode info` to identify the installed compiler. Read `result.protocol` for the host interface and `result.version` for the release. Versions 1.0.0 through 1.5.0 report protocol 1. Version 1.1 adds a `features` array containing `function_blocks`, `typed_recursion` and `constants`. Older installations may omit it.
+Use `aicode info` to identify the installed compiler. Read `result.protocol` for the host interface and `result.version` for the release. Versions 1.0.0 through 1.7.0 report protocol 1. Version 1.1 adds a `features` array containing `function_blocks`, `typed_recursion` and `constants`. Older installations may omit it.
+
+## Changes in 1.7
+
+Feature flags are `async_functions`, `spawn` and `await`. In compact source, use `async fn` or `private async fn` for standalone functions. The public signature is prefixed with `async ` and `describe` adds `"async":true` for these entries. A host invoking an async entry point gets one completed result. Host requests, JSON lines and sessions retain the same reply format.
+
+The compact compiler links `spawn name call fnName args` and `await name`. An inline `await call fnName args` runs on the current thread. Handles are local, single-use and cannot cross a branch or loop. A protected await must be the first operation in its try block. Failures surface at await with the worker’s original location. The static audit includes operations reachable through tasks. `limits.tasks` is eight per run. A worker uses a bounded part of the parent budget and can read granted files and use authorized network destinations. It has no database, file-write or nested spawn capability. Error codes include `async`, `await`, `task_limit`, `task_start` and `task_failed`.
+
+## Changes in 1.6
+
+Feature flags are `try_catch`, `throw` and `optional_values`. JSON instruction forms include `["try"]`, `["catch","err"]`, `["end"]` and `["throw",{"str":"message"}]`. The handler binds an error object with the usual `code`, `path` and `message`. A thrown message has code `thrown`. A caught error yields a normal successful reply if the function subsequently succeeds. Only recoverable runtime failures enter the handler. Resource limits, denied permissions and database errors abort execution. Neither branch rolls back prior effects.
+
+`["none","dst"]` produces JSON null. `["some","dst",value]` converts a value to JSON. `["present","dst","value"]` tests a JSON value for non-null. `["unwrap","dst","int","value"]` checks for null before converting to the requested type. Null produces error code `none`. The host still supplies all declared arguments, including a JSON null when an optional value is absent.
 
 ## Changes in 1.5
 

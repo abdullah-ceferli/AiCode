@@ -161,6 +161,7 @@ impl Project {
             let mut p = if let Some(origin) = self.origins.get(name) {
                 let mut p = Parser::tokens(&origin.file, text, origin.line, origin.column)?;
                 p.include_scope(origin)?;
+                p.asynchronous = origin.asynchronous;
                 p.parameters()?;
                 p.check_trait_header(origin)?;
                 p
@@ -379,7 +380,12 @@ impl Project {
 
     fn signature(&self, name: &str) -> String {
         format!(
-            "{name} {}-> {}\n",
+            "{}{name} {}-> {}\n",
+            if self.origins.get(name).is_some_and(|o| o.asynchronous) {
+                "async "
+            } else {
+                ""
+            },
             self.header(name, false),
             self.modules[name].function.result_name()
         )
@@ -437,6 +443,10 @@ impl Project {
                 .as_ref()
                 .map_or_else(|| owner.clone(), |c| format!("{c} for {owner}"));
             format!("{constants} impl {target} fn {method} {body} end end")
+        } else if self.origins.get(name).is_some_and(|o| o.asynchronous) {
+            format!("{constants} async fn {name} {body} end")
+                .trim_start()
+                .to_owned()
         } else if constants.is_empty() {
             body
         } else {
@@ -547,6 +557,7 @@ struct Parser<'a> {
     file: String,
     namespace: Option<String>,
     declared: Option<Ty>,
+    asynchronous: bool,
     types: Types,
     scope: Arc<sharing::Scope>,
     method: Option<(String, String)>,
@@ -561,6 +572,7 @@ struct Parser<'a> {
     rows: Vec<Value>,
     locations: Vec<String>,
     calls: BTreeMap<usize, String>,
+    tasks: BTreeMap<String, (usize, Value)>,
     next_id: usize,
     aliases: Vec<(&'a str, Value)>,
 }
@@ -580,6 +592,9 @@ fn reserved(name: &str) -> bool {
                 | "map"
                 | "filter"
                 | "zip"
+                | "spawn"
+                | "await"
+                | "async"
                 | "call"
         )
         || OPS.iter().any(|(op, _)| *op == name)
@@ -624,6 +639,7 @@ impl<'a> Parser<'a> {
             file: file.to_owned(),
             namespace: None,
             declared: None,
+            asynchronous: false,
             words,
             pos: 0,
             inputs: json!({}),
@@ -631,6 +647,7 @@ impl<'a> Parser<'a> {
             rows: vec![],
             locations: vec![],
             calls: BTreeMap::new(),
+            tasks: BTreeMap::new(),
             next_id: 0,
             aliases: vec![],
         })
@@ -708,6 +725,7 @@ impl<'a> Parser<'a> {
         let name = self.take()?;
         if !compiler::valid_name(name)
             || reserved(name)
+            || self.tasks.contains_key(name)
             || (name == "make" && !self.types.is_empty())
         {
             return Err(self.error(
@@ -742,6 +760,19 @@ impl<'a> Parser<'a> {
             let at = self.pos;
             let op = self.take()?;
             let row = match op {
+                "spawn" => {
+                    let name = self.name()?;
+                    if self.take()? != "call" {
+                        return Err(self.error(at,"async","Use spawn HANDLE call FUNCTION ARGS."));
+                    }
+                    let dst = self.call_expr(at,signatures,0,true)?;
+                    let index = self.rows.len()-1;
+                    let row = self.rows[index].as_array_mut().expect("call instruction");
+                    row[0]=json!("@spawn");
+                    row.push(json!(name));
+                    self.tasks.insert(name.to_owned(),(index,dst));
+                    continue;
+                }
                 "exec"|"write"|"append"|"save"=>json!([op,self.expr(signatures,0)?,self.expr(signatures,0)?]),
                 "const"|"set"=>{
                     let name=self.name()?;
@@ -758,7 +789,9 @@ impl<'a> Parser<'a> {
                     json!([op, name, value])
                 }
                 "list" => json!([op, self.name()?]),
-                "if" | "assert" | "return" => {
+                "catch" => json!([op,self.name()?]),
+                "try" => json!([op]),
+                "throw" | "if" | "assert" | "return" => {
                     let value=self.expr(signatures,0)?;
                     if op=="return" && let Some(name)=self.named_output.clone() {
                         self.expect_type(at,&name,&value)?;
@@ -772,20 +805,55 @@ impl<'a> Parser<'a> {
                 if matches!(op, "put" | "del") {
                     self.check_key(at, &row[1], &row[2])?;
                 }
-                if matches!(op, "else" | "end")
+                if matches!(op, "else" | "end" | "catch")
                     && let Some(names) = self.blocks.pop()
                 {
                     for name in names {
                         self.bindings.remove(&name);
                     }
                 }
-                if matches!(op, "if" | "else" | "range" | "each") {
+                if matches!(op, "if" | "else" | "range" | "each" | "try" | "catch") {
                     self.blocks.push(vec![]);
                 }
             }
             self.emit(at, row)?;
         }
+        if let Some((name, (pc, _))) = self.tasks.first_key_value() {
+            return Err(Error::new(
+                "await",
+                &self.locations[*pc],
+                format!("Missing await {name}."),
+            ));
+        }
         Ok(())
+    }
+
+    fn call_expr(
+        &mut self,
+        at: usize,
+        signatures: &Signatures<'_>,
+        depth: usize,
+        asynchronous: bool,
+    ) -> Result<Value> {
+        let raw = self.take()?;
+        let name = match &self.namespace {
+            Some(prefix) if !raw.contains('.') => format!("{prefix}.{raw}"),
+            _ => raw.to_owned(),
+        };
+        if let Some(signature) = signatures(&name)
+            && signature.asynchronous != asynchronous
+        {
+            return Err(self.error(
+                at,
+                "async",
+                if asynchronous {
+                    format!("Declare {name} with async fn before using spawn or await.")
+                } else {
+                    format!("Use await call {name} or spawn a task.")
+                },
+            ));
+        }
+        self.invoke(at, name, None, signatures, depth)
     }
 
     fn expr(&mut self, signatures: &Signatures<'_>, depth: usize) -> Result<Value> {
@@ -813,32 +881,58 @@ impl<'a> Parser<'a> {
                 self.emit(at, json!(["new", dst, "array"]))?;
                 return Ok(dst);
             }
-            "as" => {
+            "none" | "some" | "present" => {
+                let dst = self.temp();
+                let row = if word == "none" {
+                    json!([word, dst])
+                } else {
+                    json!([word, dst, self.expr(signatures, depth + 1)?])
+                };
+                self.emit(at, row)?;
+                return Ok(dst);
+            }
+            "as" | "unwrap" => {
                 let ty = self.take()?;
                 let expr = self.expr(signatures, depth + 1)?;
                 let dst = self.temp();
                 if self.types.contains_key(ty) {
                     let base = storage(&self.types, ty).unwrap();
-                    if base == Ty::Json {
+                    if word == "as" && base == Ty::Json {
                         self.expect_type(at, ty, &expr)?;
                         return Ok(expr);
                     }
-                    self.emit(at, json!(["as", dst, base.name(), expr]))?;
+                    self.emit(at, json!([word, dst, base.name(), expr]))?;
                     self.expect_type(at, ty, &dst)?;
                 } else {
-                    self.emit(at, json!(["as", dst, ty, expr]))?;
+                    self.emit(at, json!([word, dst, ty, expr]))?;
                 }
                 return Ok(dst);
             }
             "true" => return Ok(Value::Bool(true)),
             "false" => return Ok(Value::Bool(false)),
-            "if" => {
-                let condition = self.expr(signatures, depth + 1)?;
+            "if" | "try" => {
                 let dst = self.temp();
-                self.emit(at, json!(["if", condition]))?;
+                if word == "try" {
+                    self.emit(at, json!(["try"]))?;
+                } else {
+                    let condition = self.expr(signatures, depth + 1)?;
+                    self.emit(at, json!(["if", condition]))?;
+                }
                 let yes = self.expr(signatures, depth + 1)?;
                 self.emit(at, json!(["@yield", dst, yes]))?;
-                self.emit(at, json!(["else"]))?;
+                if word == "try" {
+                    if self.take()? != "catch" {
+                        return Err(self.error(
+                            self.pos - 1,
+                            "catch",
+                            "Use try EXPR catch error FALLBACK.",
+                        ));
+                    }
+                    let error = self.name()?;
+                    self.emit(at, json!(["catch", error]))?;
+                } else {
+                    self.emit(at, json!(["else"]))?;
+                }
                 let no = self.expr(signatures, depth + 1)?;
                 if let Some(ty) = self.known(&yes)
                     && self.known(&no).as_ref() == Some(&ty)
@@ -893,13 +987,22 @@ impl<'a> Parser<'a> {
                 }
                 return Ok(dst);
             }
-            "call" => {
-                let raw = self.take()?;
-                let name = match &self.namespace {
-                    Some(prefix) if !raw.contains('.') => format!("{prefix}.{raw}"),
-                    _ => raw.to_owned(),
-                };
-                return self.invoke(at, name, None, signatures, depth);
+            "call" => return self.call_expr(at, signatures, depth, false),
+            "await" if self.peek() == Some("call") => {
+                self.take()?;
+                return self.call_expr(at, signatures, depth, true);
+            }
+            "await" => {
+                let handle = self.take()?;
+                let (spawn, dst) = self.tasks.remove(handle).ok_or_else(|| {
+                    self.error(
+                        at,
+                        "await",
+                        format!("Unknown or already awaited task {handle}."),
+                    )
+                })?;
+                self.emit(at, json!(["@await", spawn]))?;
+                return Ok(dst);
             }
             _ => {}
         }
@@ -1076,6 +1179,7 @@ impl<'a> Parser<'a> {
         for (name, spec) in &self.scope.contracts {
             program.trait_info[name] = json!(&spec.methods);
         }
+        program.asynchronous = self.asynchronous;
         program.types = self.types;
         program.named_inputs = self.named_inputs;
         program.named_output = self.named_output;

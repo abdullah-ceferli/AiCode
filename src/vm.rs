@@ -44,8 +44,13 @@ pub(crate) enum Op {
     For(Slot, Source, usize),
     Next(usize),
     Break(usize),
+    Try(usize),
+    Catch(usize, usize),
+    Throw(usize),
     Assert(usize),
     Call(usize),
+    Spawn(usize),
+    Await(usize),
     Return(Slot),
 }
 
@@ -68,6 +73,15 @@ enum Output {
     List(Collection),
     Str(Arc<str>),
 }
+impl Output {
+    fn store(self, state: &mut Registers, dst: Slot) {
+        match self {
+            Self::Scalar(v) => state.r[dst.id] = v,
+            Self::List(v) => state.lists[dst.id] = v,
+            Self::Str(v) => state.strings[dst.id] = v,
+        }
+    }
+}
 
 /// Immutable checked instructions. Every call gets independent registers and lists.
 #[derive(Clone)]
@@ -79,6 +93,8 @@ pub struct Program {
 pub(crate) struct Code {
     pub(crate) types: crate::document::contracts::Types,
     pub(crate) trait_info: Value,
+    pub(crate) asynchronous: bool,
+    pub(crate) needs_handlers_or_tasks: bool,
     pub(crate) checks: Vec<String>,
     pub(crate) named_inputs: BTreeMap<String, String>,
     pub(crate) named_output: Option<String>,
@@ -108,6 +124,8 @@ impl Code {
         Self {
             types: BTreeMap::new(),
             trait_info: Value::Null,
+            asynchronous: false,
+            needs_handlers_or_tasks: false,
             checks: vec![],
             named_inputs: BTreeMap::new(),
             named_output: None,
@@ -185,6 +203,9 @@ impl Program {
         if !self.code().types.is_empty() {
             description["types"] = serde_json::json!(&self.code().types);
         }
+        if self.code().asynchronous {
+            description["async"] = Value::Bool(true);
+        }
         if !self.code().trait_info.is_null() {
             description["traits"] = self.code().trait_info.clone();
         }
@@ -230,6 +251,10 @@ impl Program {
                     Extra::Exec => "exec",
                     Extra::Query => "query",
                     Extra::Parse
+                    | Extra::Absent
+                    | Extra::Present
+                    | Extra::Wrap
+                    | Extra::Unwrap
                     | Extra::Dump
                     | Extra::Cast
                     | Extra::Object
@@ -313,171 +338,230 @@ impl Program {
     }
 
     fn invoke(&self, state: Registers, budget: &mut Budget, depth: usize) -> Result<Output> {
-        self.execute(state, budget, depth)
-            .map_err(|e| crate::locate(e, &self.code().locations))
+        // Let Rust remove task storage and recovery paths from ordinary functions.
+        let answer = if self.code().needs_handlers_or_tasks {
+            self.execute::<true>(state, budget, depth)
+        } else {
+            self.execute::<false>(state, budget, depth)
+        };
+        answer.map_err(|e| crate::locate(e, &self.code().locations))
     }
-    fn execute(&self, mut s: Registers, budget: &mut Budget, depth: usize) -> Result<Output> {
+    fn execute<const EXTENDED: bool>(
+        &self,
+        mut s: Registers,
+        budget: &mut Budget,
+        depth: usize,
+    ) -> Result<Output> {
         let mut frames: Vec<Frame> = vec![];
         let mut pc = 0;
-        while budget.steps > 0 {
-            budget.steps -= 1;
-            let current = pc;
-            pc += 1;
-            match self.code().ops[current] {
-                Op::Check(slot, i) => crate::document::contracts::check(
-                    &self.code().types,
-                    &self.code().checks[i],
-                    &s,
-                    slot,
-                    budget,
-                    current,
-                )?,
-                Op::Extra(op, x, a, o) => s.extra(op, x, a, o, budget, current)?,
-                Op::Set(dst, a) => match dst.ty {
-                    Ty::Str => s.strings[dst.id] = Arc::clone(&s.strings[a]),
-                    ty if ty.collection() => {
-                        s.lists[dst.id] = budget.copy_list(current, &s.lists[a])?
-                    }
-                    _ => s.r[dst.id] = s.r[a],
-                },
-                Op::Format(dst, src) => {
-                    format_text(&mut s.strings, &s.r, budget, current, dst, src)?
-                }
-                Op::Text(op, dst, a, b) => {
-                    text(&mut s.strings, &mut s.r, budget, current, op, dst, (a, b))?
-                }
-                Op::Binary(bin, dst, a, b) => s.r[dst] = eval(bin, s.r[a], s.r[b], current)?,
-                Op::Not(dst, a) => s.r[dst] = i64::from(s.r[a] == 0),
-                Op::Float(op, dst, a, b) => s.r[dst] = eval_float(op, &s.r, a, b, current)?,
-                Op::Math(op, dst, a) => s.r[dst] = math(op, &s.r, a, current)?,
-                Op::List(dst) => s.lists[dst.id].reset(dst.ty),
-                Op::Push(id, src) => s.push(id, src, budget, current)?,
-                Op::Put(id, k, src) => s.put(id, k, src, budget, current)?,
-                Op::Del(id, k) => s.remove(id, k, budget, current)?,
-                Op::Has(dst, id, k) => s.r[dst] = s.has(id, k, budget, current)?,
-                Op::Entries(dst, id, keys) => s.entries(dst, id, keys, budget, current)?,
-                Op::Len(dst, id) => s.r[dst] = s.lists[id].len() as i64,
-                Op::Get(dst, id, k, default) => s.get(dst, id, k, default, budget, current)?,
-                Op::If(test, target) => {
-                    if s.r[test] == 0 {
-                        pc = target;
-                    }
-                }
-                Op::Jump(target) => pc = target,
-                Op::Nop | Op::Verified => {}
-                Op::For(dst, source, target) => {
-                    let limit = match source {
-                        Source::Count(id) => s.r[id],
-                        Source::FoldCount(id) => {
-                            let limit = s.r[id];
-                            if crate::reduce::dot(
-                                &self.code().ops[pc..target],
-                                pc,
-                                dst,
-                                limit,
-                                &mut s,
-                                budget,
-                            )? {
-                                pc = target;
-                                continue;
-                            }
-                            limit
-                        }
-                        Source::Json(id) => s.lists[id].array_len(current)?,
-                        Source::Fold(id) => {
-                            if crate::reduce::run(
-                                &self.code().ops[pc..target],
-                                pc,
-                                dst,
-                                &s.lists[id],
-                                &mut s.r,
-                                budget,
-                            )? {
-                                pc = target;
-                                continue;
-                            }
-                            s.lists[id].len() as i64
-                        }
-                        Source::List(id) => s.lists[id].len() as i64,
-                    };
-                    if limit < 0 {
-                        return Err(runtime(
+        let mut handlers = Vec::new();
+        let mut tasks = BTreeMap::<usize, crate::engine::Task<Output>>::new();
+        // A handler remembers both its instruction and the loop depth to restore.
+        loop {
+            let outcome = (|| {
+                while budget.steps > 0 {
+                    budget.steps -= 1;
+                    let current = pc;
+                    pc += 1;
+                    match self.code().ops[current] {
+                        Op::Check(slot, i) => crate::document::contracts::check(
+                            &self.code().types,
+                            &self.code().checks[i],
+                            &s,
+                            slot,
+                            budget,
                             current,
-                            "negative_range",
-                            "Range count must be nonnegative.",
-                        ));
-                    }
-                    if limit == 0 {
-                        pc = target;
-                    } else {
-                        let frame = Frame {
-                            dst,
-                            source,
-                            pos: 0,
-                            limit,
-                        };
-                        frame.load(&mut s, budget, current)?;
-                        frames.push(frame);
-                    }
-                }
-                Op::Next(target) => {
-                    let frame = frames.last_mut().expect("matched loop");
-                    frame.pos += 1;
-                    if frame.pos < frame.limit {
-                        frame.load(&mut s, budget, target - 1)?;
-                        pc = target;
-                    } else {
-                        frames.pop();
-                    }
-                }
-                Op::Break(target) => {
-                    frames.pop().expect("enclosing loop");
-                    pc = target;
-                }
-                Op::Assert(test) => {
-                    if s.r[test] == 0 {
-                        return Err(runtime(current, "assertion", "Assertion failed."));
-                    }
-                }
-                Op::Call(index) => {
-                    let call = &self.code().calls[index];
-                    let func = self.resolve(call);
-                    let code = func.code();
-                    // Account for setting up a new frame even on an untaken large branch.
-                    let cost = code.initial.len() + code.lists + code.strings.len();
-                    budget.charge_call(cost, current, depth)?;
-                    let mut args = func.registers();
-                    for &(src, dst) in &call.args {
-                        match src.ty {
-                            Ty::Str => args.strings[dst.id] = Arc::clone(&s.strings[src.id]),
+                        )?,
+                        Op::Extra(op, x, a, o) => s.extra(op, x, a, o, budget, current)?,
+                        Op::Set(dst, a) => match dst.ty {
+                            Ty::Str => s.strings[dst.id] = Arc::clone(&s.strings[a]),
                             ty if ty.collection() => {
-                                args.lists[dst.id] = budget.copy_list(current, &s.lists[src.id])?
+                                s.lists[dst.id] = budget.copy_list(current, &s.lists[a])?
                             }
-                            _ => args.r[dst.id] = s.r[src.id],
+                            _ => s.r[dst.id] = s.r[a],
+                        },
+                        Op::Format(dst, src) => {
+                            format_text(&mut s.strings, &s.r, budget, current, dst, src)?
+                        }
+                        Op::Text(op, dst, a, b) => {
+                            text(&mut s.strings, &mut s.r, budget, current, op, dst, (a, b))?
+                        }
+                        Op::Binary(bin, dst, a, b) => {
+                            s.r[dst] = eval(bin, s.r[a], s.r[b], current)?
+                        }
+                        Op::Not(dst, a) => s.r[dst] = i64::from(s.r[a] == 0),
+                        Op::Float(op, dst, a, b) => s.r[dst] = eval_float(op, &s.r, a, b, current)?,
+                        Op::Math(op, dst, a) => s.r[dst] = math(op, &s.r, a, current)?,
+                        Op::List(dst) => s.lists[dst.id].reset(dst.ty),
+                        Op::Push(id, src) => s.push(id, src, budget, current)?,
+                        Op::Put(id, k, src) => s.put(id, k, src, budget, current)?,
+                        Op::Del(id, k) => s.remove(id, k, budget, current)?,
+                        Op::Has(dst, id, k) => s.r[dst] = s.has(id, k, budget, current)?,
+                        Op::Entries(dst, id, keys) => s.entries(dst, id, keys, budget, current)?,
+                        Op::Len(dst, id) => s.r[dst] = s.lists[id].len() as i64,
+                        Op::Get(dst, id, k, default) => {
+                            s.get(dst, id, k, default, budget, current)?
+                        }
+                        Op::If(test, target) => {
+                            if s.r[test] == 0 {
+                                pc = target;
+                            }
+                        }
+                        Op::Jump(target) => pc = target,
+                        Op::Nop | Op::Verified => {}
+                        Op::For(dst, source, target) => {
+                            let limit = match source {
+                                Source::Count(id) => s.r[id],
+                                Source::FoldCount(id) => {
+                                    let limit = s.r[id];
+                                    if crate::reduce::dot(
+                                        &self.code().ops[pc..target],
+                                        pc,
+                                        dst,
+                                        limit,
+                                        &mut s,
+                                        budget,
+                                    )? {
+                                        pc = target;
+                                        continue;
+                                    }
+                                    limit
+                                }
+                                Source::Json(id) => s.lists[id].array_len(current)?,
+                                Source::Fold(id) => {
+                                    if crate::reduce::run(
+                                        &self.code().ops[pc..target],
+                                        pc,
+                                        dst,
+                                        &s.lists[id],
+                                        &mut s.r,
+                                        budget,
+                                    )? {
+                                        pc = target;
+                                        continue;
+                                    }
+                                    s.lists[id].len() as i64
+                                }
+                                Source::List(id) => s.lists[id].len() as i64,
+                            };
+                            if limit < 0 {
+                                return Err(runtime(
+                                    current,
+                                    "negative_range",
+                                    "Range count must be nonnegative.",
+                                ));
+                            }
+                            if limit == 0 {
+                                pc = target;
+                            } else {
+                                let frame = Frame {
+                                    dst,
+                                    source,
+                                    pos: 0,
+                                    limit,
+                                };
+                                frame.load(&mut s, budget, current)?;
+                                frames.push(frame);
+                            }
+                        }
+                        Op::Next(target) => {
+                            let frame = frames.last_mut().expect("matched loop");
+                            frame.pos += 1;
+                            if frame.pos < frame.limit {
+                                frame.load(&mut s, budget, target - 1)?;
+                                pc = target;
+                            } else {
+                                frames.pop();
+                            }
+                        }
+                        Op::Break(target) => {
+                            frames.pop().expect("enclosing loop");
+                            pc = target;
+                        }
+                        Op::Try(_) | Op::Catch(..) | Op::Spawn(_) | Op::Await(_) if !EXTENDED => {
+                            unreachable!("compiler marked an extended instruction as ordinary")
+                        }
+                        Op::Try(handler) => handlers.push((handler, frames.len())),
+                        Op::Catch(_, end) => {
+                            handlers.pop().expect("checked try");
+                            pc = end;
+                        }
+                        Op::Throw(src) => {
+                            return Err(runtime(current, "thrown", s.strings[src].as_ref()));
+                        }
+                        Op::Assert(test) => {
+                            if s.r[test] == 0 {
+                                return Err(runtime(current, "assertion", "Assertion failed."));
+                            }
+                        }
+                        Op::Await(index) => {
+                            let mut task = tasks.remove(&index).expect("checked task");
+                            task.wait(budget, current)?
+                                .store(&mut s, self.code().calls[index].dst);
+                        }
+                        op @ (Op::Call(index) | Op::Spawn(index)) => {
+                            let call = &self.code().calls[index];
+                            let func = self.resolve(call);
+                            let code = func.code();
+                            // Account for setting up a new frame even on an untaken large branch.
+                            let cost = code.initial.len() + code.lists + code.strings.len();
+                            budget.charge_call(cost, current, depth)?;
+                            let mut args = func.registers();
+                            for &(src, dst) in &call.args {
+                                match src.ty {
+                                    Ty::Str => {
+                                        args.strings[dst.id] = Arc::clone(&s.strings[src.id])
+                                    }
+                                    ty if ty.collection() => {
+                                        args.lists[dst.id] =
+                                            budget.copy_list(current, &s.lists[src.id])?
+                                    }
+                                    _ => args.r[dst.id] = s.r[src.id],
+                                }
+                            }
+                            if EXTENDED && matches!(op, Op::Spawn(_)) {
+                                let program = func.into_owned();
+                                let task =
+                                    crate::engine::Task::start(budget, current, move |child| {
+                                        program.invoke(args, child, depth + 1)
+                                    })?;
+                                tasks.insert(index, task);
+                            } else {
+                                func.invoke(args, budget, depth + 1)?
+                                    .store(&mut s, call.dst);
+                            }
+                        }
+                        Op::Return(slot) => {
+                            return Ok(match slot.ty {
+                                ty if ty.collection() => {
+                                    Output::List(std::mem::take(&mut s.lists[slot.id]))
+                                }
+                                Ty::Str => Output::Str(Arc::clone(&s.strings[slot.id])),
+                                _ => Output::Scalar(s.r[slot.id]),
+                            });
                         }
                     }
-                    match func.invoke(args, budget, depth + 1)? {
-                        Output::Scalar(v) => s.r[call.dst.id] = v,
-                        Output::List(v) => s.lists[call.dst.id] = v,
-                        Output::Str(v) => s.strings[call.dst.id] = v,
-                    }
                 }
-                Op::Return(slot) => {
-                    return Ok(match slot.ty {
-                        ty if ty.collection() => {
-                            Output::List(std::mem::take(&mut s.lists[slot.id]))
-                        }
-                        Ty::Str => Output::Str(Arc::clone(&s.strings[slot.id])),
-                        _ => Output::Scalar(s.r[slot.id]),
-                    });
-                }
+                Err(runtime(
+                    pc,
+                    "step_limit",
+                    format!("Execution exceeded {MAX_STEPS} steps."),
+                ))
+            })();
+            if !EXTENDED {
+                return outcome;
             }
+            let Err(error) = outcome else { return outcome };
+            let Some((handler, depth)) = handlers.pop() else {
+                return Err(error);
+            };
+            frames.truncate(depth);
+            let Op::Catch(dst, _) = self.code().ops[handler] else {
+                unreachable!()
+            };
+            s.lists[dst] = crate::document::caught(error, &self.code().locations, budget, handler)?;
+            pc = handler + 1;
         }
-        Err(runtime(
-            pc,
-            "step_limit",
-            format!("Execution exceeded {MAX_STEPS} steps."),
-        ))
     }
 }
 

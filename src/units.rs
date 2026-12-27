@@ -10,6 +10,7 @@ pub(super) struct Origin {
     pub constants: Arc<str>,
     pub method: Option<(String, String)>,
     pub private: bool,
+    pub asynchronous: bool,
     pub contract: Option<String>,
     pub scope: Arc<sharing::Scope>,
 }
@@ -25,7 +26,7 @@ pub fn grouped(text: &str) -> bool {
         match words.next() {
             Some(
                 "fn" | "struct" | "type" | "enum" | "use" | "class" | "impl" | "trait"
-                | "interface" | "public" | "private",
+                | "interface" | "public" | "private" | "async",
             ) => return true,
             Some("const") => {
                 words.next();
@@ -71,7 +72,7 @@ fn split(
         )
     };
     while let Some(w) = words.peek().copied() {
-        if matches!(w.text, "fn" | "impl" | "private" | "public") {
+        if matches!(w.text, "fn" | "impl" | "private" | "public" | "async") {
             break;
         }
         words.next();
@@ -129,6 +130,15 @@ fn split(
                 .next()
                 .ok_or_else(|| err(start, "Expected fn after visibility."))?;
         }
+        let asynchronous = start.text == "async";
+        if asynchronous {
+            if owner.is_some() {
+                return Err(err(start, "Declare async functions outside impl blocks."));
+            }
+            start = words
+                .next()
+                .ok_or_else(|| err(start, "Expected fn after async."))?;
+        }
         if start.text != "fn" {
             return Err(err(start, "Expected fn NAME ... end."));
         }
@@ -154,7 +164,8 @@ fn split(
         let mut previous = None;
         while let Some(token) = words.next_if(|w| {
             w.text != "fn"
-                && !(matches!(w.text, "impl" | "private" | "public") && last.text == "end")
+                && !(matches!(w.text, "impl" | "private" | "public" | "async")
+                    && last.text == "end")
         }) {
             previous = Some(last);
             last = token;
@@ -187,6 +198,7 @@ fn split(
                 constants: constants.clone(),
                 method,
                 private,
+                asynchronous,
                 contract: requirement,
                 scope: Arc::default(),
             },

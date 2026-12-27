@@ -1,0 +1,13 @@
+# Grant each origin using --net. Both requests start before either is awaited.
+async fn request str url -> int
+  return as int get fetch url "status"
+end
+
+fn main str first str second
+  spawn left call request first
+  spawn right call request second
+  list status
+  push status await left
+  push status await right
+  return status
+end

@@ -5,6 +5,7 @@ use super::*;
 #[derive(Clone)]
 pub(super) struct Signature {
     pub arity: usize,
+    pub asynchronous: bool,
     pub typed_args: Vec<(usize, String)>,
     pub result: Option<(String, String)>,
     pub method_file: Option<String>,
@@ -20,6 +21,7 @@ impl Signature {
             .map(|o| o.file.clone());
         Self {
             arity,
+            asynchronous: origin.is_some_and(|o| o.asynchronous),
             typed_args: vec![],
             result,
             method_file,

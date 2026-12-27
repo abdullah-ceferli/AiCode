@@ -31,12 +31,12 @@ pub fn info() -> Value {
     serde_json::json!({
         "version":env!("CARGO_PKG_VERSION"),
         "protocol":1,
-        "features":["function_blocks","typed_recursion","constants","native_scalar_loops","structs","enums","type_aliases","classes","methods","constructors","shared_types","traits","interfaces","generic_functions","visibility"],
+        "features":["function_blocks","typed_recursion","constants","native_scalar_loops","structs","enums","type_aliases","classes","methods","constructors","shared_types","traits","interfaces","generic_functions","visibility","try_catch","throw","optional_values","async_functions","spawn","await"],
         "types":data::Ty::ALL.map(data::Ty::name),
         "limits":{
             "bytes":MAX_BYTES,"instructions":MAX_ROWS,"steps":MAX_STEPS,
             "items":MAX_ITEMS,"text_bytes":MAX_TEXT_BYTES,"inputs":MAX_INPUTS,
-            "name":MAX_NAME,"modules":MAX_MODULES,"depth":MAX_DEPTH
+            "name":MAX_NAME,"modules":MAX_MODULES,"depth":MAX_DEPTH,"tasks":MAX_TASKS
         },
         "session":["api","focus","brief","source","audit","describe","run","edit","body","patch","fix","test"]
     })

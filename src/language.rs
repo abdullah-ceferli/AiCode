@@ -31,6 +31,9 @@ pub(crate) enum Action {
     Each,
     Range,
     Break,
+    Try,
+    Catch,
+    Throw,
     Assert,
     Return,
 }
@@ -59,6 +62,10 @@ impl Action {
         use Arg::*;
         use Binary::*;
         match self {
+            Self::Try => &[],
+            Self::Catch | Self::Extra(Absent) => &[Name],
+            Self::Throw => &[Str],
+            Self::Extra(Present | Wrap) => &[Name, Value],
             Self::Extra(Exec) => &[Str, Value],
             Self::Extra(Query | Post | Http) => &[Name, Str, Value],
             Self::Extra(Tcp | Udp) => &[Name, Str, Str],
@@ -66,7 +73,7 @@ impl Action {
             Self::Extra(Write | Append) => &[Str, Str],
             Self::Extra(Save) => &[Str, Value],
             Self::Extra(Dump) => &[Name, Value],
-            Self::Extra(Cast) => &[Name, Type, Value],
+            Self::Extra(Cast | Unwrap) => &[Name, Type, Value],
             Self::Extra(_) => unreachable!("internal operation"),
             Self::Binary(And | Or) => &[Name, Bool, Bool],
             Self::Binary(Eq | Ne) => &[Name, Scalar, Scalar],
@@ -165,6 +172,13 @@ pub(crate) const OPS: &[(&str, Action)] = {
         ("each", Action::Each),
         ("range", Action::Range),
         ("break", Action::Break),
+        ("try", Action::Try),
+        ("catch", Action::Catch),
+        ("throw", Action::Throw),
+        ("some", Action::Extra(Extra::Wrap)),
+        ("none", Action::Extra(Extra::Absent)),
+        ("present", Action::Extra(Extra::Present)),
+        ("unwrap", Action::Extra(Extra::Unwrap)),
         ("assert", Action::Assert),
         ("return", Action::Return),
     ]

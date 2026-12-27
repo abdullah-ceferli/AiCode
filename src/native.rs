@@ -79,6 +79,9 @@ fn emit_function(out: &mut String, id: usize, program: &Program, all: &[Program]
         writeln!(out,"    body{id}(b, state,depth).map_err(|e| locate(e, &{:?}))\n}}\nfn body{id}(b: &mut Budget, state: Registers, depth: usize) -> Result<{result_type}> {{",p.locations).unwrap();
     }
     writeln!(out, "    let mut s = state;").unwrap();
+    if p.ops.iter().any(|op| matches!(op, Op::Try(_))) {
+        writeln!(out, "    const LOCATIONS: &[&str] = &{:?};", p.locations).unwrap();
+    }
     let mut level = 1;
     for (pc, &op) in p.ops.iter().enumerate() {
         if level > 65 {
@@ -159,6 +162,17 @@ fn emit_function(out: &mut String, id: usize, program: &Program, all: &[Program]
                     slot_expr(key)
                 )
             }
+            Op::Try(handler) => {
+                level += 1;
+                format!("let attempt{handler} = (|| -> Result<()> {{")
+            }
+            Op::Catch(dst, _) => {
+                writeln!(out,"{indent}Ok(())\n{0}}})();\n{0}if let Err(error) = attempt{pc} {{\n{indent}s.lists[{dst}] = crate::document::caught(error, LOCATIONS, b, {pc})?;", "    ".repeat(level-1)).unwrap();
+                continue;
+            }
+            Op::Throw(src) => {
+                format!(r#"return Err(runtime({pc}, "thrown", s.strings[{src}].as_ref()));"#)
+            }
             Op::If(test, _) => {
                 level += 1;
                 format!("if s.r[{test}] != 0 {{")
@@ -197,7 +211,11 @@ fn emit_function(out: &mut String, id: usize, program: &Program, all: &[Program]
             Op::Assert(test) => format!(
                 r#"if s.r[{test}] == 0 {{ return Err(runtime({pc}, "assertion", "Assertion failed.")); }}"#
             ),
-            Op::Call(index) => {
+            Op::Await(index) => format!(
+                "s.{} = task{index}.wait(b, {pc})?;",
+                reg(p.calls[index].dst)
+            ),
+            Op::Spawn(index) | Op::Call(index) => {
                 let c = &p.calls[index];
                 let target = program.resolve(c);
                 let func = target.code();
@@ -210,7 +228,13 @@ fn emit_function(out: &mut String, id: usize, program: &Program, all: &[Program]
                 for &(src, dst) in &c.args {
                     writeln!(out, "{indent}args{pc}.{} = {};", reg(dst), copy(src, pc)).unwrap();
                 }
-                format!("s.{} = f{child}(b, args{pc},depth+1)?;", reg(c.dst))
+                if matches!(op, Op::Spawn(_)) {
+                    format!(
+                        "let mut task{index} = Task::start(b, {pc}, move |child| f{child}(child, args{pc}, depth+1))?;"
+                    )
+                } else {
+                    format!("s.{} = f{child}(b, args{pc},depth+1)?;", reg(c.dst))
+                }
             }
             Op::Return(slot) => {
                 let expr = match slot.ty {
@@ -311,6 +335,7 @@ pub fn export(program: &Program, folder: &Path) -> Result<()> {
         ("files.rs", include_str!("files.rs")),
         ("data.rs", include_str!("data.rs")),
         ("engine.rs", include_str!("engine.rs")),
+        ("tasks.rs", include_str!("tasks.rs")),
         ("common.rs", include_str!("common.rs")),
         ("generated.rs", generated.as_str()),
     ] {

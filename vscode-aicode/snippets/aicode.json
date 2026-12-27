@@ -1,4 +1,41 @@
 {
+  "Catch an error": {
+    "prefix": "try",
+    "description": "Handle a recoverable error.",
+    "body": [
+      "set ${1:value} 0",
+      "try",
+      "\tset $1 div 10 ${2:n}",
+      "catch ${3:err}",
+      "\tset $1 0",
+      "end"
+    ]
+  },
+  "Optional JSON value": {
+    "prefix": "optional",
+    "description": "Use a default for an absent JSON field.",
+    "body": [
+      "set ${1:value} try get ${2:data} \"${3:count}\" catch err none",
+      "return if present $1 unwrap int $1 ${4:0}"
+    ]
+  },
+  "Async function": {
+    "prefix": "async",
+    "description": "Declare a function that can run as a task.",
+    "body": [
+      "async fn ${1:square} int ${2:n} -> int",
+      "\treturn mul $2 $2",
+      "end"
+    ]
+  },
+  "Spawn and await": {
+    "prefix": "spawn",
+    "description": "Start a task and collect the result once.",
+    "body": [
+      "spawn ${1:job} call ${2:square} ${3:4}",
+      "set ${4:answer} await $1"
+    ]
+  },
   "Declare a trait": {
     "prefix": "trait",
     "description": "Define a method contract.",

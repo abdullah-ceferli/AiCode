@@ -87,7 +87,8 @@ impl Template {
                 "Generic functions require typed parameters, -> TYPE and a return expression.",
             ));
         }
-        let signature = format!("{key} {}\n", words[..pos + 2].join(" "));
+        let mode = if origin.asynchronous { "async " } else { "" };
+        let signature = format!("{mode}{key} {}\n", words[..pos + 2].join(" "));
         Ok((
             base.into(),
             Self {

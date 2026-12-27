@@ -1,0 +1,70 @@
+[
+  {
+    "input": {
+      "data": {}
+    },
+    "expect": {
+      "count": 1
+    }
+  },
+  {
+    "input": {
+      "data": {
+        "count": null
+      }
+    },
+    "expect": {
+      "count": 1
+    }
+  },
+  {
+    "input": {
+      "data": {
+        "count": 0
+      }
+    },
+    "expect": {
+      "count": 0
+    }
+  },
+  {
+    "input": {
+      "data": {
+        "count": 7
+      }
+    },
+    "expect": {
+      "count": 7
+    }
+  },
+  {
+    "input": {
+      "data": {
+        "count": -1
+      }
+    },
+    "expect": {
+      "error": "thrown"
+    }
+  },
+  {
+    "input": {
+      "data": {
+        "count": "3"
+      }
+    },
+    "expect": {
+      "error": "input_type"
+    }
+  },
+  {
+    "input": {
+      "data": {
+        "count": false
+      }
+    },
+    "expect": {
+      "error": "input_type"
+    }
+  }
+]

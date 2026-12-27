@@ -1,0 +1,17 @@
+# Start independent price calculations and collect results in order.
+async fn cost int price int qty -> int
+  if lt price 0
+    throw "Negative price"
+  end
+  assert ge qty 0
+  return mul price qty
+end
+
+fn main int left int right int qty
+  spawn a call cost left qty
+  spawn b call cost right qty
+  new results array
+  push results try some await a catch err none
+  push results try some await b catch err none
+  return results
+end

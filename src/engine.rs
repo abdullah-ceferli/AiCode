@@ -1,8 +1,11 @@
 //! Shared argument validation, arithmetic and resource limits for both backends.
+#[path = "tasks.rs"]
+mod tasks;
 use crate::{Error, MAX_ITEMS, MAX_STEPS, MAX_TEXT_BYTES, Result, escape};
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::sync::Arc;
+pub(crate) use tasks::Task;
 
 pub(crate) use crate::data::Ty;
 use crate::data::{Atom, Collection, float};
@@ -73,6 +76,7 @@ pub(crate) struct Budget {
     pub net_ops: usize,
     pub file_ops: usize,
     pub steps: usize,
+    tasks_left: usize,
     items: usize,
     text_left: usize,
 }
@@ -163,6 +167,7 @@ pub(crate) fn prepare(
         net_ops: 0,
         file_ops: 0,
         steps: MAX_STEPS,
+        tasks_left: crate::common::MAX_TASKS,
         items: 0,
         text_left: MAX_TEXT_BYTES,
     };

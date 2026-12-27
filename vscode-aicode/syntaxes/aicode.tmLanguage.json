@@ -162,11 +162,11 @@
     },
     {
       "name": "keyword.control.aicode",
-      "match": "\\b(?:if|else|end|for|range|each|break|assert|return|call)\\b"
+      "match": "\\b(?:try|catch|throw|spawn|await|if|else|end|for|range|each|break|assert|return|call)\\b"
     },
     {
       "name": "storage.modifier.aicode",
-      "match": "\\b(?:set|new|list|private|public)\\b"
+      "match": "\\b(?:set|new|list|private|public|async)\\b"
     },
     {
       "name": "keyword.operator.word.aicode",
@@ -178,7 +178,7 @@
     },
     {
       "name": "support.function.builtin.aicode",
-      "match": "\\b(?:sum|prod|count|any|all|map|zip|filter|parse|dump|put|del|has|keys|values|lookup|real|round|floor|ceil|trunc|abs|sqrt|min|max|cat|lower|upper|trim|contains|starts|ends|text|push|len|get)\\b"
+      "match": "\\b(?:some|none|present|unwrap|sum|prod|count|any|all|map|zip|filter|parse|dump|put|del|has|keys|values|lookup|real|round|floor|ceil|trunc|abs|sqrt|min|max|cat|lower|upper|trim|contains|starts|ends|text|push|len|get)\\b"
     },
     {
       "name": "entity.name.type.aicode",

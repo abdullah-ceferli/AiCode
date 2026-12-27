@@ -25,6 +25,10 @@ pub(crate) enum Extra {
     Parse,
     Dump,
     Cast,
+    Wrap,
+    Absent,
+    Present,
+    Unwrap,
     Object,
     Array,
     Len,
@@ -224,10 +228,16 @@ impl Registers {
                 b.text(pc, text.len())?;
                 self.strings[x.id] = Arc::from(text);
             }
-            Cast if x.ty == Ty::Json => {
-                self.lists[x.id] = Collection::Json(self.snapshot(a, 0, b, pc)?)
+            Absent => self.lists[x.id] = Collection::Json(Value::Null),
+            Present => self.r[x.id] = i64::from(!self.lists[a.id].doc().is_null()),
+            Unwrap if self.lists[a.id].doc().is_null() => {
+                return Err(runtime(pc, "none", "Cannot unwrap a missing value."));
             }
-            Cast => {
+            Wrap | Cast | Unwrap => {
+                if x.ty == Ty::Json {
+                    self.lists[x.id] = Collection::Json(self.snapshot(a, 0, b, pc)?);
+                    return Ok(());
+                }
                 let v = self.lists[a.id].doc();
                 if x.ty.collection() {
                     self.lists[x.id] = Collection::input(v, x.ty, b, &format!("code/{pc}"))?;
@@ -332,4 +342,43 @@ impl Registers {
         }
         Ok(())
     }
+}
+
+/// Only recoverable application errors cross a catch boundary. In particular,
+/// host permissions, resource limits and SQL failures must abort the run.
+pub(crate) fn caught(
+    error: Error,
+    locations: &[impl AsRef<str>],
+    b: &mut Budget,
+    pc: usize,
+) -> Result<Collection> {
+    if !matches!(
+        error.code,
+        "thrown"
+            | "none"
+            | "zero_divisor"
+            | "overflow"
+            | "assertion"
+            | "negative_range"
+            | "precision"
+            | "domain"
+            | "non_finite"
+            | "bounds"
+            | "missing_key"
+            | "invalid_json"
+            | "type"
+            | "input_type"
+            | "file_missing"
+            | "file_io"
+            | "encoding"
+            | "network"
+            | "url"
+            | "http_options"
+            | "address"
+    ) {
+        return Err(error);
+    }
+    let value = crate::locate(error, locations).to_json();
+    charge(&value, 0, b, &|| format!("/code/{pc}"))?;
+    Ok(Collection::Json(value))
 }
